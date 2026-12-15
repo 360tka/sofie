@@ -55,17 +55,27 @@ rest of the part; duplicates can no longer suppress it.
 The part adapter is chosen by regex on `part.type` in a fixed order:
 `doublebox|double-box`, `ilu`, `syn`, `cam`, `dve`, `gfx`, `outro`, `intro`,
 `^(remi|remote)$`, `guest`, `titles`, `vo`, `^(vt|full|package|vid|sot|clip|video)$`,
-then content fallbacks. These are **substring** matches — a custom part type
-whose name accidentally contains `syn`, `cam`, `vo`, … will route to that
-adapter regardless of intent. Keep editorial type names clear of these
-substrings.
+then content fallbacks. Most patterns are **unanchored substring** matches — a
+custom part type whose name accidentally contains `syn`, `cam`, `vo`, … will
+route to that adapter regardless of intent. Two patterns are anchored
+(`^…$`) and match only the whole part type: `remi|remote` and
+`vt|full|package|vid|sot|clip|video` — a custom type like `myremote` or
+`fullvideo` does **not** match them. Keep editorial type names clear of the
+unanchored substrings.
 
 ## Operational guidance
 
-- **New rundowns**: unopus PR #159 stops duplicates at copy time.
-- **Existing duplicated rundowns**: blueprints PR #250 + the layered-video
-  dedupe make air output correct for clips/wipes/intros even with duplicates
-  present. Graphics/camera duplicates remain cosmetic-editorial noise —
-  regenerate the rundown or delete duplicate rows manually.
+- **New rundowns**: unopus PR #159 stops duplicates at copy time — but only
+  once that fix is deployed; copies made before deployment can still contain
+  duplicates.
+- **Existing duplicated rundowns**: once blueprints PR #250 (including the
+  layered-video dedupe) is deployed, air output is correct for
+  clips/wipes/intros even with duplicates present. Graphics/camera duplicates
+  with differing values can still change output — Core prunes same-layer
+  collisions arbitrarily, so a filled-vs-blank pair may render either copy.
+  Regenerate the rundown or manually delete duplicate rows before playout.
 - After deploying new blueprints: re-upload the bundle to Core and Reload
-  Ingest (or touch any part) so parsers re-run.
+  Ingest so parsers re-run. Note that ingest regeneration is segment-scoped:
+  editing one part refreshes only its own segment — when duplicates in other
+  segments must be updated too, regenerate (or reload) the full rundown
+  instead of touching parts one by one.
