@@ -27,12 +27,15 @@ carry these duplicates, so downstream detection must survive them.
 |-----------|-----|-----|
 | `findMainVideoObject` (VT/VO/SYN clip) | first non-layered video by array order — blank duplicate invalidated the part ("Video clip is missing file name") even though a filled copy existed | prefers a copy with a resolvable `fileName`; still invalidates when every copy is blank (sofie-demo-blueprints PR #250) |
 | `findIntroOverlayVideo` (Intro/Outro overlay) | same failure → "Intro overlay video is missing file name" | same prefer-filled fix (PR #250) |
-| `parseLayeredVideosFromObjects` (wipe / bg-loop / intro-outro overlay pieces) | every object produced a piece — duplicated wipes emitted **two pieces on the exclusive `pgm_wipe` layer**: the in-transition routing piece *and* a plain overlay piece. Core pruned one arbitrarily; losing the transition piece meant **the wipe never fired** | each `playLayer` collapses to one object before piece generation, preferring an explicit editorial `fileName`; one clip per Caspar layer is a physical constraint, so simultaneous copies could never both play anyway |
-| `findWipeVideoObject` (transition timing source) | first wipe object — could resolve cutPoint/duration/file from the blank seeded copy while the piece was built from the clone | prefers the copy with an explicit `fileName`, consistent with the dedupe survivor |
+| `parseLayeredVideosFromObjects` (wipe / bg-loop / intro-outro overlay pieces) | every object produced a piece — duplicated wipes emitted **two pieces on the exclusive `pgm_wipe` layer**: the in-transition routing piece *and* a plain overlay piece. Core pruned one arbitrarily; losing the transition piece meant **the wipe never fired** | objects are deduped per `playLayer` **and start time** before piece generation — simultaneous copies collapse (one clip per Caspar layer is a physical constraint), while sequential clips on the same layer at different times still both play. Survivor preference goes to the copy with a **non-default** file: ingest normalization writes default fileNames into blank wipe/bg-loop/outro copies, so mere presence of a `fileName` cannot distinguish them, but a non-default file can only be editorial. If both simultaneous copies carry differing non-default values (file, cutPoint, timing), the first wins — genuinely ambiguous, check such parts before playout |
+| `findWipeVideoObject` (transition timing source) | first wipe object — could resolve cutPoint/duration/file from the blank seeded copy while the piece was built from the clone | prefers the copy with a non-default `fileName` (same survivor rule as the dedupe — default-filled blank copies cannot win) |
 
 Wipe semantics after the fix: **if the next part contains a wipe piece, the
 wipe transition fires into it — period.** No composition requirements on the
-rest of the part; duplicates can no longer suppress it.
+rest of the part; duplicates can no longer suppress it. The guarantee applies
+to parts that are otherwise playable: a `syn` part with a wipe but no main
+video is still invalid (the clip is the story), and invalid parts generate
+nothing — including their wipe.
 
 ## Known-order-sensitive detections (documented, not changed)
 
@@ -40,7 +43,7 @@ rest of the part; duplicates can no longer suppress it.
 |-----------|--------------------------|---------------------|
 | `parseCamera` / `parseGuest` / `parseRemote` / `parseDve` input selection | first object of the type wins (`camNo`, guest input, split config). If an editor changed the value on only one copy, the surviving choice is arbitrary | both copies usually share manifest defaults; divergence requires editing exactly one copy of a duplicated pair — clean up the duplicate instead |
 | `parseGfx` primary graphic classification | first graphic object classifies the part; all graphics still pass through in `objects` | classification only; rendering uses the whole object list |
-| `findOutroVideoObject` | first `effects` video whose file matches the outro name | blank copies produce no piece at all (no default-file fallback for `effects`), so duplicates self-resolve in practice |
+| `findOutroVideoObject` | first `effects` video whose file matches the outro name | blank **intro** copies produce no piece (no default fallback), but blank `outro` pieces ARE defaulted to `assets/outro` during ingest — since editorial outros use that same file, copies are identical in practice |
 | Duplicated **graphic** pieces (e.g. two `l3d-mod`) | both generate pieces on the same source layer; Core prunes one. Identical copies render identically — but a filled-vs-blank pair is editorially ambiguous | unlike clips there is no single "filled" field to prefer (name/title/template data are all editorial). Not fixed — regenerate or manually de-duplicate affected rundowns |
 | Duplicated **camera** pieces | both copies normally carry the same `camNo`; the look media is built once from the part, not per piece | harmless in practice |
 
