@@ -139,9 +139,10 @@ Same layer numbers on both channels; B uses the `*_b` mapping ids.
 | Layer | Content | Mapping id (A / B) |
 |------:|---------|---------------------|
 | 110 | `loops/bg_loop` sticky underlay | `casparcg_look_bg_loop` / `_b` |
+| 114 | Calibration CAM (pre-first-Take) | `casparcg_look_calib_cam` (B only) |
 | 115 | Camera (legacy route producer; vMix composes cam on the input instead) | `casparcg_pgm_camera` / `_b` |
 | 116 | Story ILU (`doublebox-ilu`), weather `assets/bg_pocasie` | `casparcg_pgm_ilu_player` / `_b` |
-| 117 | Calibration CAM (pre-first-Take) | `casparcg_look_calib_cam` (B only) |
+| 117 | Inside-ILU `gfx/source` pill (above ILU, below db_loop) | `casparcg_graphics_inside_ilu` / `_b` |
 | 118 | `loops/db_loop` DoubleBox frame | `casparcg_pgm_doublebox_loop` / `_b` |
 | 119 | Calibration frame loop (pre-first-Take) | `casparcg_look_calib_frame` (B only) |
 | 120 | SYN/VT/weather clip — **vMix only** (moved above db_loop so the frame keys over clip) | `casparcg_clip_player2` / `_b` |
@@ -174,6 +175,7 @@ Legacy Caspar-switched looks use clip layer **111** instead of 120 (below CAM).
 | DoubleBox `db_loop` | look **118** (phase-locked — see `DOUBLEBOX-PGM.md`) |
 | `video` / SYN / VT | look **120** (vMix) / **111** (legacy) |
 | `l3d-*` story / `gfx/pocasie` | look **121** CG; `assets/bg_pocasie` underlay on **116** |
+| `source` / SRC | look **121** normally; look **117** with `insideIlu` (clipped inside the ILU rect) |
 | `l3d-headline`, `l3d-mod` | clean-GFX **4-121** (vMix) / PGM **2-121** (legacy) — `casparcg_graphics_headline` |
 | `ilu-zaver` | LED **1-115** windowed + Full-look CAM — never `db_loop` |
 | `logo-bug` / countup | PGM **123** |

@@ -51,9 +51,10 @@ Render-only feeds into vMix look inputs. Same layers both channels; B uses `*_b`
 | Layer | Mapping id (A / B) | Payload | Notes |
 |------:|---------------------|---------|-------|
 | 110 | `casparcg_look_bg_loop` / `_b` | `loops/bg_loop` LOOP | Sticky underlay — never CLEAR (shows through transparent cam pane) |
+| 114 | `casparcg_look_calib_cam` (B) | `route://` | Pre-first-Take calibration CAM |
 | 115 | `casparcg_pgm_camera` / `_b` | `route://` or EMPTY | Legacy cam producer slot; vMix composes cam on the look input |
 | 116 | `casparcg_pgm_ilu_player` / `_b` | `clips/<ilu>` (`doublebox-ilu`), `assets/bg_pocasie` | Story ILU / weather map — below db_loop |
-| 117 | `casparcg_look_calib_cam` (B) | `route://` | Pre-first-Take calibration CAM |
+| 117 | `casparcg_graphics_inside_ilu` / `_b` | `CG ADD 1 "gfx/source"` with `insideIlu` | Inside-ILU SRC — above ILU, below db_loop; template clips the slide-in to the ILU rect so it cannot cross the camera pane |
 | 118 | `casparcg_pgm_doublebox_loop` / `_b` | `loops/db_loop` LOOP | Phase-locked — see below |
 | 119 | `casparcg_look_calib_frame` (B) | `loops/db_loop` | Pre-first-Take calibration frame |
 | 120 | `casparcg_clip_player2` / `_b` | `clips/<syn/vt>` | **vMix clip layer** — above db_loop (opaque clip covers the frame where they overlap; DoubleBox clips are FILL-windowed inside it, so no overlap) |
@@ -65,7 +66,7 @@ producers under the wipe.
 
 ```text
 990 debug   121 L3D   120 SYN/VT clip   119 calib frame   118 db_loop
-117 calib cam   116 ILU/bg_pocasie   115 cam   110 bg_loop
+117 inside-ILU SRC   116 ILU/bg_pocasie   115 cam   114 calib cam   110 bg_loop
 ```
 
 ### db_loop phase-lock (vMix)
@@ -187,7 +188,8 @@ Opened once; looks sample via `PLAY {3|4}-115 route://5`. Never a second
 | `gfx/l3d-odporucanie` | look 121 | End tip |
 | `gfx/pocasie` | look 121 | Weather HTML (warm-loads via idle preview) |
 | `gfx/headline-fallback` | — | Retired/ignored — headline ILUs are media-only |
-| `gfx/outro` / `gfx/logo-bug` / `gfx/source` | PGM | Overlays |
+| `gfx/outro` / `gfx/logo-bug` | PGM | Overlays |
+| `gfx/source` | look 121; inside-ILU mode look 117 | Standalone SRC pill |
 | `gfx/logo-counter` | PGM 123 | Logo + elapsed counter |
 
 ---

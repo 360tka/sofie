@@ -104,7 +104,8 @@ emitting ExpectedPackages (`toPackageManagerPath`); timeline `PLAY` still uses
 - `db_loop.mov` is the **DoubleBox compositing frame** — a 32-second alpha loop
   with `bg_loop` baked in plus the blue animated border with two cutouts (left =
   ILU/content, right = camera). It plays on **PGM layer 118** (above CAM **115** /
-  ILU **116**, below L3D 121) on **DoubleBox Takes only** (`WithinPart`). Headlines,
+  ILU **116** / inside-ILU SRC **117**, below L3D 121) on **DoubleBox Takes only**
+  (`WithinPart`). Headlines,
   post-intro MOD, SYN, and weather stay fullscreen and do not keep `db_loop`.
 - `bg-music` piece type plays background music on `CasparCGAudioBed` (LED ch1
   layer 80). Blueprints baseline Caspar PLAY uses extensionless `loops/bg_music_a`
