@@ -78,7 +78,11 @@ unanchored substrings.
   layered-video dedupe) is deployed, air output is correct for
   clips/wipes/intros even with duplicates present — except when explicit
   copies differ: the first surviving copy may not be the intended one, and
-  such parts must be reviewed before playout. Graphics/camera duplicates
+  such parts must be reviewed before playout. The guarantee also excludes
+  overlapping wipe cues: dedupe keeps time-distinct wipes, so overlapping
+  ones can still collide on the exclusive `pgm_wipe` layer and Core may cut
+  or drop one — operators should check affected parts before playout.
+  Graphics/camera duplicates
   with differing values can still change output — Core prunes same-layer
   collisions arbitrarily, so a filled-vs-blank pair may render either copy.
   Regenerate the rundown or manually delete duplicate rows before playout.
