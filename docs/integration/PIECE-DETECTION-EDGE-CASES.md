@@ -35,7 +35,10 @@ wipe transition fires into it — period.** No composition requirements on the
 rest of the part; duplicates can no longer suppress it. The guarantee applies
 to parts that are otherwise playable: a `syn` part with a wipe but no main
 video is still invalid (the clip is the story), and invalid parts generate
-nothing — including their wipe.
+nothing — including their wipe. Known limitation: multiple overlapping wipes
+on the same `playLayer` at *different* start times — the exclusive `pgm_wipe`
+source layer can only hold one piece at a time, so Core may cut or drop one
+of them; only non-overlapping sequential wipes are guaranteed to both play.
 
 ## Known-order-sensitive detections (documented, not changed)
 
@@ -43,7 +46,7 @@ nothing — including their wipe.
 |-----------|--------------------------|---------------------|
 | `parseCamera` / `parseGuest` / `parseRemote` / `parseDve` input selection | first object of the type wins (`camNo`, guest input, split config). If an editor changed the value on only one copy, the surviving choice is arbitrary | both copies usually share manifest defaults; divergence requires editing exactly one copy of a duplicated pair — clean up the duplicate instead |
 | `parseGfx` primary graphic classification | first graphic object classifies the part; all graphics still pass through in `objects` | classification only; rendering uses the whole object list |
-| `findOutroVideoObject` | first `effects` video whose file matches the outro name | blank **intro** copies produce no piece (no default fallback), but blank `outro` pieces ARE defaulted to `assets/outro` during ingest — since editorial outros use that same file, copies are identical in practice |
+| `findOutroVideoObject` | first `effects` video whose file matches the outro name | blank **intro** copies produce no piece (no default fallback). Blank `outro` pieces ARE defaulted to `assets/outro` during ingest while explicit outro fileNames are preserved — so copies CAN use different files when the editorial one was customized; check differing copies before playout |
 | Duplicated **graphic** pieces (e.g. two `l3d-mod`) | both generate pieces on the same source layer; Core prunes one. Identical copies render identically — but a filled-vs-blank pair is editorially ambiguous | unlike clips there is no single "filled" field to prefer (name/title/template data are all editorial). Not fixed — regenerate or manually de-duplicate affected rundowns |
 | Duplicated **camera** pieces | both copies normally carry the same `camNo`; the look media is built once from the part, not per piece | harmless in practice |
 
@@ -73,7 +76,9 @@ unanchored substrings.
   duplicates.
 - **Existing duplicated rundowns**: once blueprints PR #250 (including the
   layered-video dedupe) is deployed, air output is correct for
-  clips/wipes/intros even with duplicates present. Graphics/camera duplicates
+  clips/wipes/intros even with duplicates present — except when explicit
+  copies differ: the first surviving copy may not be the intended one, and
+  such parts must be reviewed before playout. Graphics/camera duplicates
   with differing values can still change output — Core prunes same-layer
   collisions arbitrarily, so a filled-vs-blank pair may render either copy.
   Regenerate the rundown or manually delete duplicate rows before playout.
