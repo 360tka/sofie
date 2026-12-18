@@ -20,15 +20,24 @@ Prerecorded daily workflow/source of truth: [`PRERECORDED-DAILY-WORKFLOW.md`](./
 | 8 | SYN → new topic | `under_db_loop` | DoubleBox | **Stinger** |
 | 9 | SJV (3–5 SYNs) | `under_db_loop` | Timed `l3d-sjv` over SYNs | `wipes/wipe_sjv` → Stinger2 on **first SYN** |
 | 10 | Šport (2–5) | `under_db_loop` | Timed `l3d-sport` (`kicker=ŠPORT`) | `wipes/wipe_sport` → Stinger3 on **first SYN** |
-| 11 | Počasie | `bg_loop` | Transparent `gfx/pocasie` over `assets/bg_pocasie` on the claimed look + logo-bug | `wipes/wipe_pocasie` → Stinger4 + clear previous look's clip/CAM/`db_loop` |
+| 11 | Počasie | `under_db_loop` | Transparent `gfx/pocasie` over `assets/bg_pocasie` on the claimed look + logo-bug | `wipes/wipe_pocasie` → Stinger4 + clear previous look's clip/CAM/`db_loop` |
 | 12 | Odporúčanie / Závěr Avízo | `zaver_loop` + windowed `ilu-zaver` (~60%) on LED 115 | Full-look CAM + `l3d-odporucanie` — **no** `db_loop`, nothing routed to LED | Normal stinger |
 | 12b | optional SYN | `zaver_loop` | Hard cut ILU↔SYN | Hard cut |
 | 13 | Outro | `zaver_loop` | `assets/outro` on layer 210 (above everything); mute look-channel audio (SYN / VT / weather) + **no** kolíska / countup SFX | — |
 
-`under_db_loop` is the section-framing LED loop for look-bearing parts in téma/SJV/ŠPORT
-segments and for actual DoubleBox looks. Closing segments are the other exception:
-`zaver_loop` is used through Závěr/Avízo and the Outro. Baseline `bg_loop` applies outside
-those sections.
+The LED loop is editorial, not segment-name automation: the smoke rundown places an
+**LED Background** (`bg-loop`) piece for `under_db_loop` on the first topic DoubleBox. It is
+an infinite piece and stays up through téma/SJV/ŠPORT/Počasie until the closing **LED
+Background** piece replaces it with `zaver_loop` through Závěr/Avízo and the Outro.
+Baseline `bg_loop` applies before the first editorial LED Background piece.
+
+Timing contract: a piece at `start` 0 (part start) is aligned to the wipe/stinger picture
+cut on wiped Takes. A nonzero authored `start` is an explicit editorial override and fires
+at that exact offset — even mid-part or ahead of the picture cut — mirroring Music Bed
+semantics. Počasie keeps `under_db_loop` in the smoke rundown; operators who want the
+fullscreen loop back for weather can place the optional LED Background piece
+(`loops/bg_loop.mov` from the gfx preset) on the first Počasie part, and it then sticks
+until `zaver_loop` replaces it.
 
 ## Templates (demo-assets)
 

@@ -25,8 +25,8 @@ plus `l3d-tema` + `camera`. Legacy demo pieces
 `remote` / `split` / `guest` (and part presets REMI / DVE / Guest) were removed.
 
 Smoke Intro uses `assets/intro_michal` (disk `assets/intro_michal.mov`). LED
-allow-list is **headline ILU + loop only** (blueprints **baseline**
-`loops/bg_loop` — not listed as a RE piece). Presenter MOD and other L3Ds are
+allow-list is **headline ILU + loop only**: blueprints baseline `loops/bg_loop`
+plus editorial **LED Background** (`bg-loop`) pieces. Presenter MOD and other L3Ds are
 **PGM**. See integration log and
 `docs/integration/RE-READINESS-AND-PLAYOUT-UX.md`.
 Standalone **SRC** piece type id is `source` → Caspar template **`gfx/source`**
@@ -96,11 +96,13 @@ emitting ExpectedPackages (`toPackageManagerPath`); timeline `PLAY` still uses
   scopes the picker UI under the ingest root — the saved `fileName` must include
   the full relative path, including `clips/<yy-mm-dd>/` for editorial clips.
 - `bg-loop` plays on LED ClipPlayer1 (layer 110) only. Baseline loops
-  `loops/bg_loop` at priority 0; a `bg-loop` piece overrides at priority 1.
+  `loops/bg_loop` at priority 0; a `bg-loop` piece overrides at priority 1 and is
+  sticky (`OutOnRundownEnd`) until the next `bg-loop` piece replaces it. Smoke carries
+  `loops/under_db_loop.mov` on the first topic DoubleBox and `loops/zaver_loop.mov` on
+  Záver; it does not carry a `bg-loop` piece on Intro.
   There is **no** PGM companion/`bg_loop` fallback on ClipPlayer2.
   Blueprints baseline uses the same basename
   ([sofie-demo-blueprints#58](https://github.com/tojemoc/sofie-demo-blueprints/pull/58)).
-  Smoke does not carry a `bg-loop` piece on Intro.
 - `db_loop.mov` is the **DoubleBox compositing frame** — a 32-second alpha loop
   with `bg_loop` baked in plus the blue animated border with two cutouts (left =
   ILU/content, right = camera). It plays on **PGM layer 118** (above CAM **115** /

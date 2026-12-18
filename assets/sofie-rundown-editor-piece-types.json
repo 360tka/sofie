@@ -75,8 +75,8 @@
 	{
 		"id": "bg-loop",
 		"entityType": "piece",
-		"name": "Pozadie",
-		"shortName": "Pozadie",
+		"name": "LED Background",
+		"shortName": "LED BG",
 		"colour": "#4a5568",
 		"includeTypeInName": true,
 		"payload": [

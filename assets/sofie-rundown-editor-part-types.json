@@ -25,6 +25,13 @@
 			{
 				"pieceType": "bg-music",
 				"optional": true
+			},
+			{
+				"pieceType": "bg-loop",
+				"payload": {
+					"fileName": "loops/bg_loop.mov"
+				},
+				"optional": true
 			}
 		]
 	},
@@ -73,6 +80,13 @@
 			{
 				"pieceType": "source",
 				"optional": true
+			},
+			{
+				"pieceType": "bg-loop",
+				"payload": {
+					"fileName": "loops/under_db_loop.mov"
+				},
+				"optional": true
 			}
 		]
 	},
@@ -106,6 +120,13 @@
 			},
 			{
 				"pieceType": "bg-music",
+				"optional": true
+			},
+			{
+				"pieceType": "bg-loop",
+				"payload": {
+					"fileName": "loops/under_db_loop.mov"
+				},
 				"optional": true
 			}
 		]
@@ -149,6 +170,13 @@
 			{
 				"pieceType": "bg-music",
 				"optional": true
+			},
+			{
+				"pieceType": "bg-loop",
+				"payload": {
+					"fileName": "loops/under_db_loop.mov"
+				},
+				"optional": true
 			}
 		]
 	},
@@ -191,6 +219,13 @@
 			{
 				"pieceType": "bg-music",
 				"optional": true
+			},
+			{
+				"pieceType": "bg-loop",
+				"payload": {
+					"fileName": "loops/under_db_loop.mov"
+				},
+				"optional": true
 			}
 		]
 	},
@@ -213,6 +248,13 @@
 			},
 			{
 				"pieceType": "l3d-mod",
+				"optional": true
+			},
+			{
+				"pieceType": "bg-loop",
+				"payload": {
+					"fileName": "loops/bg_loop.mov"
+				},
 				"optional": true
 			}
 		]
@@ -253,6 +295,12 @@
 			{
 				"pieceType": "bg-music",
 				"optional": true
+			},
+			{
+				"pieceType": "bg-loop",
+				"payload": {
+					"fileName": "loops/zaver_loop.mov"
+				}
 			}
 		]
 	},
@@ -272,6 +320,13 @@
 				"payload": {
 					"volume": 1
 				}
+			},
+			{
+				"pieceType": "bg-loop",
+				"payload": {
+					"fileName": "loops/bg_loop.mov"
+				},
+				"optional": true
 			}
 		]
 	},
@@ -291,6 +346,13 @@
 				"payload": {
 					"volume": 1
 				}
+			},
+			{
+				"pieceType": "bg-loop",
+				"payload": {
+					"fileName": "loops/bg_loop.mov"
+				},
+				"optional": true
 			}
 		]
 	},
@@ -320,6 +382,13 @@
 				"payload": {
 					"fileName": "loops/bg_music_d.wav"
 				}
+			},
+			{
+				"pieceType": "bg-loop",
+				"payload": {
+					"fileName": "loops/bg_loop.mov"
+				},
+				"optional": true
 			}
 		]
 	},
@@ -337,6 +406,13 @@
 		"defaultPieces": [
 			{
 				"pieceType": "intro"
+			},
+			{
+				"pieceType": "bg-loop",
+				"payload": {
+					"fileName": "loops/bg_loop.mov"
+				},
+				"optional": true
 			}
 		]
 	},
@@ -357,6 +433,13 @@
 				"payload": {
 					"fileName": "assets/outro.mov"
 				}
+			},
+			{
+				"pieceType": "bg-loop",
+				"payload": {
+					"fileName": "loops/bg_loop.mov"
+				},
+				"optional": true
 			}
 		]
 	}
