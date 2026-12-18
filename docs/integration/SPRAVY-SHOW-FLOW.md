@@ -31,6 +31,14 @@ an infinite piece and stays up through téma/SJV/ŠPORT/Počasie until the closi
 Background** piece replaces it with `zaver_loop` through Závěr/Avízo and the Outro.
 Baseline `bg_loop` applies before the first editorial LED Background piece.
 
+Timing contract: a piece at `start` 0 (part start) is aligned to the wipe/stinger picture
+cut on wiped Takes. A nonzero authored `start` is an explicit editorial override and fires
+at that exact offset — even mid-part or ahead of the picture cut — mirroring Music Bed
+semantics. Počasie keeps `under_db_loop` in the smoke rundown; operators who want the
+fullscreen loop back for weather can place the optional LED Background piece
+(`loops/bg_loop.mov` from the gfx preset) on the first Počasie part, and it then sticks
+until `zaver_loop` replaces it.
+
 ## Templates (demo-assets)
 
 | Piece type | Caspar | Source |
