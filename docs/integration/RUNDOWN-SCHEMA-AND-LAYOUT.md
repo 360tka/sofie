@@ -52,7 +52,7 @@ Piece/part fields as they cross the wire:
 `getSegment` → `convertIngestData` (`sofie-editor-parsers/index.ts`):
 
 1. Segment type from `payload.type` (`opening|headlines|story|normal`), fallback name heuristic.
-2. Per piece: `logo-bug` objectTypes are dropped (countup handles it); `Graphic`/`Video` get `clipName`; RE graphic type ids (`isRundownEditorGraphicPieceType`, 13 types) → `clipName = gfx/<type>` **except `weather` → `gfx/pocasie`**; layered video types (`intro|bg-loop|wipe|outro`) → `ObjectType.Video` + `playLayer`.
+2. Per piece: `logo-bug` (Počítadlo) is kept as a `gfx/logo-bug` graphic and becomes the countup reveal piece in `parseGraphicsFromObjects`; `Graphic`/`Video` get `clipName`; RE graphic type ids (`isRundownEditorGraphicPieceType`, 13 types) → `clipName = gfx/<type>` **except `weather` → `gfx/pocasie`**; layered video types (`intro|bg-loop|wipe|outro`) → `ObjectType.Video` + `playLayer`.
 3. Part adapter picked by **regex on `part.type`**, in order: `doublebox|ilu` (camera if a cam piece exists, else gfx), `syn`→VO, `cam`, `dve`, `gfx`, `vo`, `^(vt|full|package|vid|sot|clip|video)$`→VT, then content fallbacks (main video→VT, layered only→LayeredVideo, else `invalid`).
 
 Mutations happen **in place** on the ingest payload (`piece.objectType` is
