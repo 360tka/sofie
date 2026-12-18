@@ -113,5 +113,6 @@ than the clip so it cannot overflow into the next SYN even if Takes are early.
 Headline ILUs are always prerendered alpha `.mov` clips: FILL `0 0 1 1` on LED over
 `bg_loop` (+ `assets/pod_headline` on layer 112 during headlines). Legacy
 `iluPrerendered` / `bypass` payload flags and the `gfx/headline-fallback` HTML chrome
-path are retired and ignored. Default ILU mixer volume is **0.5** when RE leaves
-volume unset.
+path are retired and ignored. Default ILU volume is **0.1** (`headline` / `doublebox-ilu` / `ilu-zaver`
+manifest default, also the blueprint fallback when volume is unset). RE admins
+can override per-piece-type volume defaults in site settings.
