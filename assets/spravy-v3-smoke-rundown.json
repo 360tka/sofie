@@ -1614,6 +1614,20 @@
 			"partId": "part-headlines-1-headline1"
 		},
 		{
+			"name": "LED Headline Pod",
+			"rank": 3,
+			"float": false,
+			"pieceType": "pod-headline",
+			"start": 0,
+			"payload": {},
+			"editorChecked": false,
+			"id": "part-headlines-1-headline1-podhead",
+			"playlistId": null,
+			"rundownId": "spravy-v3-smoke",
+			"segmentId": "seg-headlines",
+			"partId": "part-headlines-1-headline1"
+		},
+		{
 			"name": "Cam",
 			"rank": 2,
 			"float": false,
@@ -1630,6 +1644,20 @@
 			"partId": "part-headlines-2-headline2"
 		},
 		{
+			"name": "LED Headline Pod",
+			"rank": 3,
+			"float": false,
+			"pieceType": "pod-headline",
+			"start": 0,
+			"payload": {},
+			"editorChecked": false,
+			"id": "part-headlines-2-headline2-podhead",
+			"playlistId": null,
+			"rundownId": "spravy-v3-smoke",
+			"segmentId": "seg-headlines",
+			"partId": "part-headlines-2-headline2"
+		},
+		{
 			"name": "Cam",
 			"rank": 2,
 			"float": false,
@@ -1640,6 +1668,20 @@
 			},
 			"editorChecked": false,
 			"id": "part-headlines-3-headline3-3-cam",
+			"playlistId": null,
+			"rundownId": "spravy-v3-smoke",
+			"segmentId": "seg-headlines",
+			"partId": "part-headlines-3-headline3"
+		},
+		{
+			"name": "LED Headline Pod",
+			"rank": 3,
+			"float": false,
+			"pieceType": "pod-headline",
+			"start": 0,
+			"payload": {},
+			"editorChecked": false,
+			"id": "part-headlines-3-headline3-podhead",
 			"playlistId": null,
 			"rundownId": "spravy-v3-smoke",
 			"segmentId": "seg-headlines",
@@ -2107,7 +2149,7 @@
 		},
 		{
 			"name": "BGM: bg_music_a.wav",
-			"rank": 3,
+			"rank": 4,
 			"float": false,
 			"pieceType": "bg-music",
 			"start": 0,

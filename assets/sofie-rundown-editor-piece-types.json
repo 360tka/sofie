@@ -139,6 +139,16 @@
 		"techOnly": true
 	},
 	{
+		"id": "pod-headline",
+		"entityType": "piece",
+		"name": "LED Headline Pod",
+		"shortName": "Pod",
+		"colour": "#6b7280",
+		"includeTypeInName": true,
+		"payload": [],
+		"techOnly": true
+	},
+	{
 		"id": "l3d-tema",
 		"entityType": "piece",
 		"name": "L3D Téma",
