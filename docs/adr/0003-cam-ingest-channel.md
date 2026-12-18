@@ -1,5 +1,7 @@
 # ADR 0003: DeckLink / live CAM ingest on a dedicated Caspar channel
 
+> **Superseded in part:** legacy (Caspar-switched / ATEM) mode removed 2026-12-18; hypercomposed Caspar + vMix is the only topology. Historical record below.
+
 **Status:** Implemented in blueprints (`camIngestChannel`, default **5**).
 **Date:** 2026-09-14
 **Repos affected:** `tojemoc/sofie-demo-blueprints` (primary), Caspar `caspar.config`,

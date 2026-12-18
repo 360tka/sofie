@@ -14,7 +14,7 @@ v2 HTML templates from `tojemoc/sofie-demo-assets`.
 
 **Hypercomposed (LED ≠ program):** one Caspar renders LED + two look feeds +
 clean GFX; **vMix** switches program (look inputs, stingers, clean-GFX overlay).
-Legacy fallback: Caspar-switched PGM with `route://` + alpha wipes. Topology:
+Topology:
 [`OUTPUT_TOPOLOGY.md`](./OUTPUT_TOPOLOGY.md). Layers:
 [`CASPAR-DURABLE-LAYER-MAP.md`](./CASPAR-DURABLE-LAYER-MAP.md). DoubleBox +
 switching mechanics: [`DOUBLEBOX-PGM.md`](./DOUBLEBOX-PGM.md). Show spine:
@@ -38,7 +38,7 @@ switching mechanics: [`DOUBLEBOX-PGM.md`](./DOUBLEBOX-PGM.md). Show spine:
    `media-path` all resolve to the **same shared media tree** — the strings may
    differ when services mount it at different locations (Docker volumes, NAS
    shares); the files must be the same. Clips live under `<root>/clips/`.
-5. `caspar.config`: ≥4 channels (vMix) / ≥5 (legacy + cam ingest); restart Caspar on change.
+5. `caspar.config`: 4 channels (LED, look A, look B, clean GFX); restart Caspar on change.
 
 ## Caspar clipName contract
 
@@ -50,8 +50,8 @@ templates expose `window.play() / stop() / update(data)`.
 | `clipName` | `update(data)` fields | Lands on |
 |------------|----------------------|----------|
 | `gfx/headline` | `iluFile` | LED 115 ILU media |
-| `gfx/l3d-headline` | `title`, `subtitle` (aliases `headline`/`subline`) | clean-GFX 4-121 (vMix) / PGM 2-121 (legacy) |
-| `gfx/l3d-mod` | `name`, `title` | clean-GFX 4-121 (vMix) / PGM 2-121 (legacy) |
+| `gfx/l3d-headline` | `title`, `subtitle` (aliases `headline`/`subline`) | clean-GFX 4-121 |
+| `gfx/l3d-mod` | `name`, `title` | clean-GFX 4-121 |
 | `gfx/l3d-tema` | `headline` | look 121 |
 | `gfx/l3d-syn` | `name`, `role` (replaces retired `l3d-predstavovak`) | look 121 |
 | `gfx/l3d-sjv` | `kicker`, `headline` | look 121 |
@@ -72,7 +72,7 @@ templates expose `window.play() / stop() / update(data)`.
 <media-path>/
   loops/    bg_loop, under_db_loop, zaver_loop, db_loop, bg_music_{a,c,d}
   clips/    ILU, VT, VO, SYN (rundown-specific)
-  wipes/    wipe{,_sjv,_sport,_pocasie}  (legacy overlay mode; vMix uses stingers)
+  wipes/    wipe{,_sjv,_sport,_pocasie}  (vMix stinger files; Caspar never plays them)
   assets/   pod_headline, headline_sfx, testframe, countup, intro_*, outro, bg_pocasie
 ```
 

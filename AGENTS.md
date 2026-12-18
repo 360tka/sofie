@@ -138,13 +138,15 @@ SPRÁVY uses a **single CasparCG server + vMix program switching**: LED **1**, l
 feeds **2/3** (rendered stacks → NDI into vMix look inputs), clean-GFX feed **4**
 (headline L3Ds, intro/outro, logo — keyed on vMix Overlay 1). vMix owns all transitions
 (`Stinger1–4` from the wipe file, `Cut` for hard cuts); the camera and beds are vMix
-inputs — there is no Caspar route bus, wipe overlay, or CAM ingest channel in this mode.
+inputs — there is no Caspar route bus, wipe overlay, or CAM ingest channel.
 Two identical look channels ping-pong: each look-bearing Take claims the idle slot and
 `armIdleLookPreviewForNext` dresses the off-air channel before the stinger airs it.
 Canonical map: [`docs/integration/OUTPUT_TOPOLOGY.md`](docs/integration/OUTPUT_TOPOLOGY.md).
 Layer inventory + phase-lock: [`docs/integration/CASPAR-DURABLE-LAYER-MAP.md`](docs/integration/CASPAR-DURABLE-LAYER-MAP.md).
-Legacy Caspar-switched topology (PGM 2 + routes + wipe overlays + CAM ingest 5) remains
-as a config fallback — same docs, "legacy" sections.
+This is the only topology: the legacy Caspar-switched mode and ATEM were removed
+(2026-12-18); `casparcg.hypercomposed` is just a settings bag. Every on-screen element
+is an editorial RE piece — see "Editorial elements rule" in
+[`docs/integration/SPRAVY-SHOW-FLOW.md`](docs/integration/SPRAVY-SHOW-FLOW.md).
 
 **Ops:** `caspar.config` must declare all four channels, and channels 2/3/4 each need an
 NDI consumer (`<ndi/>` in the channel's `<consumers>`, or `ADD {ch} NDI`) — the NDI

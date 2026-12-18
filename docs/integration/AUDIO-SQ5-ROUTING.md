@@ -9,16 +9,16 @@ hardware mix.
 
 | Stem | Caspar origin | Typical SQ-5 USB / Dante in |
 |------|---------------|-----------------------------|
-| PGM program (stereo) | Channel **2** mix (route + overlays) | USB 1–2 or Dante 1–2 |
+| PGM program (stereo) | vMix PROGRAM output (Caspar feeds enter via NDI) | USB 1–2 or Dante 1–2 |
 | LED bed / kolíska | Channel **1** layer **80** (`casparcg_audio_bed`) | USB 3–4 |
-| PGM bed mirror | Channel **2** layer **80** (`casparcg_audio_bed_pgm`) | (or combined with LED bed) |
-| SYN / ILU / VT | Look channels **3/4** → heard on PGM via `route://N` | Keep on PGM bus; duck under wipe in blueprints |
-| Wipe SFX | Channel **2** layer **200** EffectsPlayer | Prefer discrete if SQ needs isolate |
+| PGM bed mirror | Clean-GFX channel **4** layer **80** (`casparcg_audio_bed_pgm`) | (or combined with LED bed) |
+| SYN / ILU / VT | Look channels **2/3** → NDI → vMix look inputs | Keep on PGM bus; muted/ducked by blueprints under stingers |
+| Wipe SFX | vMix stinger file audio | Prefer discrete if SQ needs isolate |
 | Host mic | Console input (not Caspar) — ForceMuted under SYN/wipe | SQ mic channel |
 
 Blueprints ForceMute **Host + Playback** during wipe, ForceMute **Host** under SYN, and
-duck Caspar clip/ILU `mixer.volume` to **0** for the wipe window so route:// audio is
-silent while wipe SFX plays.
+duck Caspar clip/ILU `mixer.volume` to **0** for the wipe window so look-feed audio is
+silent while the stinger SFX plays.
 
 ## Windows virtual outputs (stock Caspar)
 
@@ -32,7 +32,7 @@ more than one stereo pair without an ASIO fork:
    additional **VB-CABLE** devices patched into SQ USB / Dante Via.
 
 ```text
-Caspar ch2 system-audio ──► VoiceMeeter VAIO
+Caspar ch4 system-audio ──► VoiceMeeter VAIO
                               ├─ A1 → SQ Loudspeaker (USB 1–2)
                               ├─ A2 → CABLE-B → SQ / DAW
                               └─ A3 → local monitor

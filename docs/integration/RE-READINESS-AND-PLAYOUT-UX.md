@@ -10,9 +10,9 @@ Status as of 2026-08-05 after DoubleBox / flat-media / PGM L3D work.
 | RE piece list **NR** badge | Local ingest-root `fs.stat` (and Core PM when available) says a media field is missing |
 | RE piece **DUR** | Editorial on-air length (seconds) on the piece — **not** always source-file length |
 | Sofie WebUI piece status | Package Manager / `PieceStatusCode` from Core |
-| LED background loop | Baseline `loops/bg_loop` on Caspar **1-110**. Editorial **LED Background** (`bg-loop`) pieces play at **priority 1**, override the baseline, and stay active until the next LED Background piece replaces them — the smoke rundown uses `loops/under_db_loop` from the first topic DoubleBox and `loops/zaver_loop` from closing/Outro |
-| Camera A (`camNo: 1`) | Vision-mixer cut + optional Caspar **2-115** UVC when `pgmCameraProducer` is set |
-| Wipe row | PGM **2-205** overlay; `start`/`duration` drive enable, list order does not |
+| LED background loop | **No baseline loop** — Caspar **1-110** is empty until an editorial **LED Background** (`bg-loop`) piece plays (smoke: `bg_loop` on headline 1). Pieces play at **priority 1** and stay active until the next LED Background piece replaces them — the smoke rundown uses `loops/under_db_loop` from the first topic DoubleBox and `loops/zaver_loop` from closing/Outro |
+| Camera A (`camNo: 1`) | vMix input (cut / look-input layer 1); no Caspar camera producer |
+| Wipe row | vMix `Stinger1–4` (no Caspar overlay); `start`/`duration` drive enable, list order does not |
 
 ---
 
@@ -134,8 +134,8 @@ or re-pick a headline ILU in the UI and confirm Source length fills.
 
 ### Playout contract (blueprints)
 
-- Piece type `wipe` → Caspar PGM layer **205** (`casparcg_effects_player_pgm`) alpha
-  overlay + delayed `route://` cut on layer 110 (not STING; layer **200** retired).
+- Piece type `wipe` → vMix `Stinger1–4` mapped from the wipe file, with a lead PREVIEW
+  (no Caspar wipe PLAY, no `route://`; layer **200** retired).
 - Timeline enable after ingest (`convertIngestData` scales RE seconds → ms):
   - `start = piece.start * 1000` (seconds → ms; missing start → `0`)
   - `duration = piece.duration * 1000` when `piece.duration > 0`
@@ -191,10 +191,10 @@ relative to L3D/camera when starts are equal.
 
 | Rule | Implementation |
 |------|----------------|
-| LED always has a background loop | Baseline `loops/bg_loop` on `CasparCGClipPlayer1` prio 0. Editorial RE `bg-loop` pieces **override** at prio 1 and are sticky until overwritten (one active loop, not two). Editorial VT/VO/SYN on **PGM ClipPlayer2** when hypercomposed so they never steal 1-110 |
+| LED background loop is editorial | No baseline loop. RE `bg-loop` pieces play on `CasparCGClipPlayer1` at prio 1 and are sticky until overwritten (one active loop, not two). Editorial VT/VO/SYN on the look-channel ClipPlayer2 so they never steal 1-110 |
 | LED graphics allow-list | Headline ILU (+ HTML) on LED; `l3d-tema` / `l3d-syn` / `l3d-headline` / `l3d-mod` on **PGM** |
-| Camera visibility | Include/exclude `camera` piece (`camNo: 1` = Camera A). With `pgmCameraProducer` set → ingest on **channel 5** (`casparcg_pgm_camera_ingest`); look channels **3/4** layer **115** PLAY `route://5` (+ FILL). No camera piece → no UVC on that Take. Durable inventory ([`CASPAR-DURABLE-LAYER-MAP.md`](./CASPAR-DURABLE-LAYER-MAP.md)) overrides conflicting channel/producer details here |
-| Intro | PGM layer 210; never LED |
+| Camera visibility | Include/exclude `camera` piece (`camNo: 1` = Camera A) — drives the vMix program input / look-input camera layer. No camera piece → raw `cameraInput` is not forced on that Take. Durable inventory ([`CASPAR-DURABLE-LAYER-MAP.md`](./CASPAR-DURABLE-LAYER-MAP.md)) overrides conflicting channel/producer details here |
+| Intro | clean-GFX layer 210; never LED |
 
 See also: [`OUTPUT_TOPOLOGY.md`](./OUTPUT_TOPOLOGY.md) (channel policy),
 [`CASPAR-DURABLE-LAYER-MAP.md`](./CASPAR-DURABLE-LAYER-MAP.md) (durable ch/layer

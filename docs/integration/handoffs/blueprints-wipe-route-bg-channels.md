@@ -1,5 +1,7 @@
 # Handoff: Wipe via pre-built BG channels + PGM `route://` transition
 
+> **Superseded in part:** legacy (Caspar-switched / ATEM) mode removed 2026-12-18; hypercomposed Caspar + vMix is the only topology. Historical record below.
+
 **Status:** Implemented in **`tojemoc/sofie-demo-blueprints` [#77](https://github.com/tojemoc/sofie-demo-blueprints/pull/77)**
 (merged). Use this doc for **ops verification** and follow-up hardening — not as a greenfield
 build plan. Architecture: megarepo

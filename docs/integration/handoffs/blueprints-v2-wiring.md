@@ -91,7 +91,7 @@ Today: regex routes ticker/strap/fullscreen; **default → `CasparCGGraphicsLowe
 
 You must:
 
-- Route `logo-bug` → `casparcg_graphics_logo` (clean-GFX 4-123 vMix / 2-123 legacy)
+- Route `logo-bug` → `casparcg_graphics_logo` (clean-GFX 4-123)
   with `PieceLifespan.OutOnRundownEnd`
 - Route fullscreen-style templates (`weather`, `outro`) appropriately
 - Ensure `content.data` spreads **all** `object.attributes` (v2 fields), not only
@@ -116,7 +116,7 @@ ride the clean-GFX channel via `casparcg_graphics_headline` (4-121), per
 
 `logo-bug` should appear at rundown start and persist (`OutOnRundownEnd`). Wire in
 `rundown/baseline.ts` or equivalent — the `casparcg_graphics_logo` mapping
-(clean-GFX 4-123 vMix / 2-123 legacy) exists but is unused today.
+(clean-GFX 4-123) exists but is unused today.
 
 ### 6. `packages/blueprints/src/common/definitions/objects.ts`
 

@@ -25,7 +25,7 @@ cloud agent could push but not create the PR).
 Smoke fixture (sofie megarepo `assets/spravy-v3-smoke-rundown.json`) now uses:
 
 - piece type `intro`, `fileName: "assets/intro_michal"` (disk: `assets/intro_michal.mov`)
-- **no** `bg-loop` piece on the Intro part (baseline loop still covers LED — basename `loops/bg_loop`)
+- **no** `bg-loop` piece on the Intro part (historical: a baseline loop used to cover LED; since 2026-12-18 LED loops are editorial `bg-loop` pieces only)
 - **no** wipe on HEADLINE / Intro parts (story-block wipes unchanged)
 
 ## Code on `cursor/intro-pgm-layer-5448`

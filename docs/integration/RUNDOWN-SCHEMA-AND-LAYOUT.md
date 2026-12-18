@@ -66,17 +66,15 @@ segments); `headline`+`iluFile` on a DoubleBox part → `doublebox-ilu`;
 ## Layout: how a part becomes a look
 
 `generateParts` (`part-adapters/index.ts`) assigns each part a physical
-**look slot** (Caspar BG channel A=3 or B=4) by ping-ponging off the previous
+**look slot** (Caspar BG channel A=2 or B=3) by ping-ponging off the previous
 claim (`lookSlots.claimIdle()`) so every Take composites on the idle channel;
 editorial **kind** (`doublebox|full`) is independent of slot. Non-look parts
 (Remote/Titles/DVE/Invalid), floats/skips, and parts with an outro overlay
-peek but don't claim. Intro claims idle but overlays on PGM 210.
+peek but don't claim. Intro claims idle but overlays on clean-GFX 210.
 
 `finalizeHypercomposedPart` (`helpers/pgmLook.ts`, 2.6k lines — read before
-editing) then rewrites the pieces: wipe overlays (205–208, one layer per wipe
-file), `route://` PGM cuts at `airCutMs`, keepalives/postrolls for hard cuts,
-L3D EMPTY→ADD offsets, idle-look preview arms, and the vMix-program variant of
-all of the above. Every magic constant is documented in that file — the timing
+editing) then rewrites the pieces: vMix stinger/cut timing at `airCutMs`, keepalives/postrolls for hard cuts,
+L3D EMPTY→ADD offsets, idle-look preview arms, and the vMix program objects. Every magic constant is documented in that file — the timing
 budget (cover window, latency, leads/lags) is calibrated to a 1080p50 Caspar
 and `wipe.mov` (cover = source frames 19–20 @25fps = 760–840 ms timeline).
 

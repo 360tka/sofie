@@ -10,9 +10,9 @@ Prerecorded daily workflow/source of truth: [`PRERECORDED-DAILY-WORKFLOW.md`](./
 
 | # | Block | LED (ch1) | Program (vMix look input) | Transition |
 |---|-------|-----------|---------------------------|------------|
-| 1 | Headlines (3×) | `bg_loop` + fullscreen prerendered ILU | Fullscreen cam + `l3d-headline` on clean GFX + logo-bug | — |
-| 2 | Intro | `bg_loop` only | Intro overlay (`assets/intro_*`) on PGM layer 210 | — |
-| 3 | MOD | `bg_loop` | Fullscreen cam + `l3d-mod` | — |
+| 1 | Headlines (3×) | editorial `bg_loop` (headline 1 piece) + fullscreen prerendered ILU | Fullscreen cam + `l3d-headline` on clean GFX + logo-bug | — |
+| 2 | Intro | `bg_loop` (still running from headline 1) | Intro overlay (`assets/intro_*`) on PGM layer 210 | — |
+| 3 | MOD | `bg_loop` (same piece) | Fullscreen cam + `l3d-mod` | — |
 | 4 | Topic DoubleBox | `under_db_loop` (left half black / right half pre-rendered) | `db_loop` (118) over CAM pane + ILU left + topic L3D + bug | Stinger into topic / new story |
 | 5 | Topic SYN | `under_db_loop` | Fullscreen SYN + timed `l3d-syn` (+ optional Zdroj) | **Hard cut** from DB (no wipe) |
 | 6 | SYN → SYN | `under_db_loop` | Hard cut; L3D duration ends before next SYN | **Hard cut** |
@@ -29,15 +29,16 @@ The LED loop is editorial, not segment-name automation: the smoke rundown places
 **LED Background** (`bg-loop`) piece for `under_db_loop` on the first topic DoubleBox. It is
 an infinite piece and stays up through téma/SJV/ŠPORT/Počasie until the closing **LED
 Background** piece replaces it with `zaver_loop` through Závěr/Avízo and the Outro.
-Baseline `bg_loop` applies before the first editorial LED Background piece.
+There is no baseline loop: the LED is empty until the first LED Background piece (smoke: `bg_loop` on headline 1).
 
 Timing contract: a piece at `start` 0 (part start) is aligned to the wipe/stinger picture
 cut on wiped Takes. A nonzero authored `start` is an explicit editorial override and fires
 at that exact offset — even mid-part or ahead of the picture cut — mirroring Music Bed
 semantics. Počasie keeps `under_db_loop` in the smoke rundown; operators who want the
-fullscreen loop back for weather can place the optional LED Background piece
+fullscreen loop back on the LED for weather can place an LED Background piece
 (`loops/bg_loop.mov` from the gfx preset) on the first Počasie part, and it then sticks
-until `zaver_loop` replaces it.
+until `zaver_loop` replaces it. (The weather look's own full `bg_loop` on the look channel
+is separate — it comes from the weather look, not an LED piece.)
 
 The headline pod underlay (`assets/pod_headline.png`, LED 112) is editorial too: a fixed
 technical **pod-headline** piece on each headline part (the Headline part preset adds it).
@@ -45,6 +46,25 @@ It is segment-scoped, so identical per-part pieces carry it across the headline 
 without re-playing, and at the headlines→intro segment boundary Caspar plays its 1 s MIX
 out-transition — the pod disappears into the intro instead of lingering until the first
 post-intro look.
+
+## Editorial elements rule
+
+Every on-screen element comes from an RE piece and appears **only while that piece is
+present** — no baseline/automatic graphics. Pieces: `bg-loop` (LED Background, LED 1-110),
+`pod-headline` (LED 112), `logo-bug` (Počítadlo countup, clean-GFX 4-123), headline/MOD/topic
+L3Ds, `intro`/`outro`, `wipe`. Removing the piece removes the element; nothing refills the
+LED or the look channels behind it.
+
+Intentional exceptions (not pieces of their own):
+
+- DoubleBox frame `db_loop` — part of the DoubleBox part type.
+- Weather full `bg_loop` on the look channel — part of the weather look, triggered by the
+  `wipe_pocasie` wipe piece (there is no fallback `bg_loop` on other looks).
+- Config-gated debug channel labels and pre-first-Take rehearsal calibration
+  (`assets/testframe`, calibration `db_loop`).
+
+Countup (`logo-bug` / Počítadlo) duration: a **nonzero** piece duration ends the countup at
+`start + duration`; duration `0`/unset runs it to rundown end.
 
 ## Templates (demo-assets)
 

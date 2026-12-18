@@ -25,7 +25,7 @@ testframe / headline SFX). No `l3d-*`, no intro, no db_loop, no story VT on LED.
 
 ---
 
-## A/B slot ping-pong (vMix)
+## A/B slot ping-pong
 
 Two identical look channels (A=ch2, B=ch3) feed vMix look inputs. The generated
 `LookSlotSequence` gives every look-bearing Take the **idle** slot — the
@@ -110,63 +110,31 @@ vMix DVE crop for the windows.
 
 ## Camera wiring
 
-### vMix (current)
-
 The moderator camera is a vMix input (`vmixProgram.cameraInput`), placed on
 layer 1 of the active look input — fullscreen or the DoubleBox right window via
 vMix DVE. Optional `lookAFeedInput`/`lookBFeedInput` put the Caspar look feed on
 layer 2 above the camera (feed mode). **No Caspar ingest channel, no
 `route://`, no DeckLink/dshow in AMCP.**
 
-### Legacy Caspar-switched
-
-`casparcg.hypercomposed.pgmCameraProducer` (e.g. `dshow://video=OBS Virtual
-Camera` or `DECKLINK DEVICE 1 FORMAT 1080p5000`) opens once on CAM ingest ch5
-(`casparcg_pgm_camera_ingest` layer 10). Looks sample it:
-
-```text
-PLAY 5-10 DECKLINK DEVICE 1 FORMAT 1080p5000     ← must include DEVICE
-PLAY 3-115 route://5                             ← looks only ever route
-MIXER 3-115 FILL 0.2 0.1 0.8 0.8                 ← DoubleBox pane
-```
-
-| Symptom | Cause | Action |
-|---------|-------|--------|
-| `404 PLAY FAILED` for a DeckLink string | Old bundle treats it as MEDIA | Upload blueprints ≥#89, Apply config, **Reset Rundown** |
-| `DECKLINK 1` without `DEVICE` | Unpatched `casparcg-connection` | Rebuild playout-gateway (Yarn patch), restart |
-| `Could not enable video input` | Second `PLAY … DECKLINK` on a look channel | Route via ch5 only |
-| `400` on `5-*` | `caspar.config` <5 channels | Add render-only ch5, restart Caspar |
-| Producer string edit won't stick | It's in studio config DB, not the bundle | Edit in WebUI Studio settings, save, Reset Rundown |
-
-DShow capture drops (`real-time buffer too full`): patch Caspar `rtbufsize=100M`
-or drop OBS Virtual Camera to 720p — see
-[`CASPAR-FFMPEG-BUFFERS.md`](./CASPAR-FFMPEG-BUFFERS.md).
-
 ---
 
-## Wipes — same files, different semantics
+## Wipes
 
-| Mode | Mechanism |
-|------|-----------|
-| vMix | vMix stingers: `wipe`→Stinger1, `wipe_sjv`→2, `wipe_sport`→3, `wipe_pocasie`→4. Lead PREVIEW selects the incoming look first (stingers air whatever sits in Preview). No Caspar wipe PLAYs. |
-| Legacy default | Alpha overlay per file on PGM 205–208 (`LOADBG` then hot `PLAY`); routes 110/111 cut via MIXER opacity/volume keyframes |
-| Legacy STING trial | `wipeUseStingRouteTransition` — classical `wipes/wipe` STINGs on route 111 with `wipe_mask`+`wipe_pm` |
+vMix stingers: `wipe`→Stinger1, `wipe_sjv`→2, `wipe_sport`→3, `wipe_pocasie`→4. Lead PREVIEW selects the incoming look first (stingers air whatever sits in Preview). No Caspar wipe PLAYs.
 
 Wipe labels record direction (`ILU TO SYN`, `Double Box`, `Spravy JV`, …) — the
 file may still be the default `wipe`. Zero/empty RE duration defaults ~2.5 s;
 `wipe_pocasie` is capped at its real 2000 ms.
 
-**If wipes never appear:** vMix mode → check the stinger fired (vMix, not Caspar
-log) and the look NDI feeds; legacy → watch PGM ch2, confirm hot `PLAY 2-20x`
-(no filename = warm) and `route://N` full-channel routes.
+**If wipes never appear:** check the stinger fired (vMix, not Caspar log) and the look NDI feeds.
 
 ## Smoke checklist
 
 1. Media on disk: `loops/db_loop`, `loops/bg_loop`, `loops/under_db_loop`,
    `loops/zaver_loop`, `assets/intro_*`,
-   `assets/outro`, `assets/bg_pocasie`, `wipes/*` (legacy mode). `gfx/logo-counter` is a template, not a media file.
+   `assets/outro`, `assets/bg_pocasie`. Wipe files live in vMix (stingers), not Caspar. `gfx/logo-counter` is a template, not a media file.
 2. Templates: `<template-path>/gfx/*.html` from `demo-assets/template/` (no build).
-3. `caspar.config`: ≥4 channels (vMix) / ≥5 (legacy with cam ingest).
+3. `caspar.config`: 4 channels (LED, look A, look B, clean GFX) with NDI on 2/3/4.
 4. DoubleBox Take: `PLAY {look}-118 "loops/db_loop"` + `OPACITY 1` on the claimed
    slot; ILU on 116; L3D CG on 121; `MIXER {other}-118 OPACITY 1` at offAir.
 5. ZAVER Take: LED `1-115` plays the avízo; **no** `*-118` opacity changes, no
