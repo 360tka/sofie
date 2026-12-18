@@ -39,6 +39,13 @@ fullscreen loop back for weather can place the optional LED Background piece
 (`loops/bg_loop.mov` from the gfx preset) on the first Počasie part, and it then sticks
 until `zaver_loop` replaces it.
 
+The headline pod underlay (`assets/pod_headline.png`, LED 112) is editorial too: a fixed
+technical **pod-headline** piece on each headline part (the Headline part preset adds it).
+It is segment-scoped, so identical per-part pieces carry it across the headline Takes
+without re-playing, and at the headlines→intro segment boundary Caspar plays its 1 s MIX
+out-transition — the pod disappears into the intro instead of lingering until the first
+post-intro look.
+
 ## Templates (demo-assets)
 
 | Piece type | Caspar | Source |
