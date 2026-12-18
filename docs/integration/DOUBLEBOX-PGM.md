@@ -19,9 +19,9 @@ DoubleBox look (claimed slot's channel)
 └────────────────────────────────────────────────────────────┘
 ```
 
-**LED rule:** in DoubleBox story sections the background is `loops/under_db_loop`
-(baseline layer 110, plus headline ILU / pod / testframe / headline SFX). No `l3d-*`,
-no intro, no db_loop, no story VT on LED.
+**LED rule:** the editorial **LED Background** piece usually starts `loops/under_db_loop`
+at the first DoubleBox and leaves it running (baseline layer 110, plus headline ILU / pod /
+testframe / headline SFX). No `l3d-*`, no intro, no db_loop, no story VT on LED.
 
 ---
 

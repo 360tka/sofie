@@ -26,7 +26,7 @@ are stable.
 |------:|------------|---------|------|
 | 80 | `casparcg_audio_bed` | `loops/bg_music_{a\|c\|d}` LOOP + `assets/headline_sfx` hits | Baseline/segment beds; headline Take stings |
 | 100 | `casparcg_clip_player_preview` | — | Softie preview only |
-| 110 | `casparcg_clip_player1` | `loops/bg_loop` / `loops/under_db_loop` / `loops/zaver_loop` LOOP | Baseline; pre-rendered DoubleBox/closing swaps |
+| 110 | `casparcg_clip_player1` | `loops/bg_loop` / `loops/under_db_loop` / `loops/zaver_loop` LOOP | Baseline + sticky editorial LED Background swaps |
 | 112 | `casparcg_led_pod_headline` | `assets/pod_headline` | Headlines segment |
 | 114 | `casparcg_led_testframe` | `assets/testframe` | Pre-first-Take calibration |
 | 115 | `casparcg_ilu_player` | `clips/<headline>` / `clips/<zaver>` | Headline ILU; ilu-zaver avízo (PRELOAD lookahead so the Take is hot) |

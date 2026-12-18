@@ -123,7 +123,7 @@ Retired on vMix studios (mappings deleted): `casparcg_pgm_route*`,
 
 | Content | Mapping id | Layer | Path / template |
 |---------|------------|------:|-----------------|
-| Background loop | `casparcg_clip_player1` | 110 | `loops/bg_loop` (baseline), `loops/under_db_loop` (DoubleBox/téma/SJV/ŠPORT), `loops/zaver_loop` (closing/Outro); optional RE `bg-loop` |
+| Background loop | `casparcg_clip_player1` | 110 | `loops/bg_loop` (baseline); editorial RE `bg-loop` pieces such as `loops/under_db_loop` / `loops/zaver_loop` override it and persist until overwritten |
 | Headline pod | `casparcg_led_pod_headline` | 112 | `assets/pod_headline` (headlines only) |
 | Calibration frame | `casparcg_led_testframe` | 114 | `assets/testframe` (pre-first-Take) |
 | Headline / záver ILU | `casparcg_ilu_player` | 115 | `clips/<name>` |

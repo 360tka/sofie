@@ -2138,6 +2138,40 @@
 			"rundownId": "spravy-v3-smoke",
 			"segmentId": "seg-sport",
 			"partId": "part-sport-1-hokej"
+		},
+		{
+			"name": "LED BG: under_db_loop.mov",
+			"rank": 5,
+			"float": false,
+			"pieceType": "bg-loop",
+			"start": 0,
+			"payload": {
+				"fileName": "loops/under_db_loop.mov"
+			},
+			"editorChecked": false,
+			"id": "part-tema-1-1-ilu-fico-tarabu-ledbg",
+			"duration": 0,
+			"playlistId": null,
+			"rundownId": "spravy-v3-smoke",
+			"segmentId": "seg-tema-1",
+			"partId": "part-tema-1-1-ilu-fico-tarabu"
+		},
+		{
+			"name": "LED BG: zaver_loop.mov",
+			"rank": 4,
+			"float": false,
+			"pieceType": "bg-loop",
+			"start": 0,
+			"payload": {
+				"fileName": "loops/zaver_loop.mov"
+			},
+			"editorChecked": false,
+			"id": "part-outro-1-ilu-av-zo-ledbg",
+			"duration": 0,
+			"playlistId": null,
+			"rundownId": "spravy-v3-smoke",
+			"segmentId": "seg-outro",
+			"partId": "part-outro-1-ilu-av-zo"
 		}
 	]
 }

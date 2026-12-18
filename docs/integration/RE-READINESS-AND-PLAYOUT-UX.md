@@ -10,7 +10,7 @@ Status as of 2026-08-05 after DoubleBox / flat-media / PGM L3D work.
 | RE piece list **NR** badge | Local ingest-root `fs.stat` (and Core PM when available) says a media field is missing |
 | RE piece **DUR** | Editorial on-air length (seconds) on the piece — **not** always source-file length |
 | Sofie WebUI piece status | Package Manager / `PieceStatusCode` from Core |
-| LED background loop | Baseline `loops/bg_loop` on Caspar **1-110**; topic/SJV/ŠPORT sections use `loops/under_db_loop` and closing sections/Outro use `loops/zaver_loop`. Loop pieces play at **priority 1** and **override** the baseline — operators should keep only one active loop on LED, not two simultaneous loops |
+| LED background loop | Baseline `loops/bg_loop` on Caspar **1-110**. Editorial **LED Background** (`bg-loop`) pieces play at **priority 1**, override the baseline, and stay active until the next LED Background piece replaces them — the smoke rundown uses `loops/under_db_loop` from the first topic DoubleBox and `loops/zaver_loop` from closing/Outro |
 | Camera A (`camNo: 1`) | Vision-mixer cut + optional Caspar **2-115** UVC when `pgmCameraProducer` is set |
 | Wipe row | PGM **2-205** overlay; `start`/`duration` drive enable, list order does not |
 
@@ -191,7 +191,7 @@ relative to L3D/camera when starts are equal.
 
 | Rule | Implementation |
 |------|----------------|
-| LED always has a background loop | Baseline `loops/bg_loop` on `CasparCGClipPlayer1` prio 0, with `loops/under_db_loop` in topic/SJV/ŠPORT sections and `loops/zaver_loop` in closing sections/Outro. Optional RE `bg-loop` **overrides** at prio 1 (one active loop, not two). Editorial VT/VO/SYN on **PGM ClipPlayer2** when hypercomposed so they never steal 1-110 |
+| LED always has a background loop | Baseline `loops/bg_loop` on `CasparCGClipPlayer1` prio 0. Editorial RE `bg-loop` pieces **override** at prio 1 and are sticky until overwritten (one active loop, not two). Editorial VT/VO/SYN on **PGM ClipPlayer2** when hypercomposed so they never steal 1-110 |
 | LED graphics allow-list | Headline ILU (+ HTML) on LED; `l3d-tema` / `l3d-syn` / `l3d-headline` / `l3d-mod` on **PGM** |
 | Camera visibility | Include/exclude `camera` piece (`camNo: 1` = Camera A). With `pgmCameraProducer` set → ingest on **channel 5** (`casparcg_pgm_camera_ingest`); look channels **3/4** layer **115** PLAY `route://5` (+ FILL). No camera piece → no UVC on that Take. Durable inventory ([`CASPAR-DURABLE-LAYER-MAP.md`](./CASPAR-DURABLE-LAYER-MAP.md)) overrides conflicting channel/producer details here |
 | Intro | PGM layer 210; never LED |
