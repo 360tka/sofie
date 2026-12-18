@@ -155,6 +155,12 @@ source name is what the vMix look/clean-GFX inputs attach to. Missing channels â
 black feed in vMix with no Sofie error. ADR:
 [`docs/adr/0002-wipe-prebuild-bg-channels.md`](docs/adr/0002-wipe-prebuild-bg-channels.md).
 
+### Monitoring (PostHog)
+
+Session replay + error tracking for Sofie Core and the Rundown Editor via a LAN
+Caddy proxy (`deploy/posthog-proxy/`). Off unless `POSTHOG_KEY` is set. Env contract and deploy:
+[`docs/integration/POSTHOG.md`](docs/integration/POSTHOG.md).
+
 ### Gotchas
 
 - A fresh Core dev DB reports `status: FAIL` / "Version mismatch â€¦ to fix, run migration" at

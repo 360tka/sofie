@@ -1,0 +1,37 @@
+# Merge into /opt/sofie/docker-compose.yml (Sofie docs' default compose).
+# Copy deploy/posthog-proxy/Caddyfile to /opt/sofie/posthog-proxy/Caddyfile.
+# Replace 10.33.182.246 with the Docker host's LAN address (or a local DNS name)
+# and phc_REPLACE_ME with the PostHog project token. Leave POSTHOG_KEY empty to
+# disable PostHog entirely.
+services:
+  posthog-proxy:
+    image: caddy:2-alpine
+    restart: always
+    ports:
+      - '3020:8080'
+    environment:
+      # EU cloud. For US: us.i.posthog.com / us-assets.i.posthog.com
+      POSTHOG_INGEST_HOST: eu.i.posthog.com
+      POSTHOG_ASSETS_HOST: eu-assets.i.posthog.com
+    volumes:
+      - ./posthog-proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+    networks:
+      - sofie
+
+  core:
+    environment:
+      POSTHOG_KEY: 'phc_REPLACE_ME'
+      POSTHOG_API_HOST: 'http://10.33.182.246:3020' # browsers → LAN proxy
+      POSTHOG_SERVER_API_HOST: 'http://posthog-proxy:8080' # server → proxy on the compose network
+      POSTHOG_UI_HOST: 'https://eu.posthog.com'
+      POSTHOG_ENVIRONMENT: 'studio'
+      # POSTHOG_MASK_TEXT: 'true' # mask all on-screen text in replays
+
+  rundown-editor:
+    environment:
+      POSTHOG_KEY: 'phc_REPLACE_ME'
+      POSTHOG_API_HOST: 'http://10.33.182.246:3020'
+      POSTHOG_SERVER_API_HOST: 'http://posthog-proxy:8080'
+      POSTHOG_UI_HOST: 'https://eu.posthog.com'
+      POSTHOG_ENVIRONMENT: 'studio'
+      # POSTHOG_MASK_TEXT: 'true'

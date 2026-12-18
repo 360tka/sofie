@@ -1,0 +1,27 @@
+# LAN reverse proxy for PostHog (session replay + error tracking).
+#
+# Sofie Core / Rundown Editor browsers send to this proxy (POSTHOG_API_HOST),
+# so only the Docker host needs outbound HTTPS + public DNS — operator PCs
+# need neither. Region is set by env (EU default, see docs/ops/POSTHOG.md).
+{
+	auto_https off
+	admin off
+}
+
+:8080 {
+	# Lazy-loaded SDK bundles (session recorder, exception autocapture) and
+	# remote config live on the assets host.
+	@assets path /static/* /array/*
+	handle @assets {
+		reverse_proxy https://{$POSTHOG_ASSETS_HOST} {
+			header_up Host {$POSTHOG_ASSETS_HOST}
+		}
+	}
+
+	# Everything else (events, replay snapshots, exceptions, flags) → ingest.
+	handle {
+		reverse_proxy https://{$POSTHOG_INGEST_HOST} {
+			header_up Host {$POSTHOG_INGEST_HOST}
+		}
+	}
+}
