@@ -132,7 +132,7 @@ file may still be the default `wipe`. Zero/empty RE duration defaults ~2.5 s;
 
 1. Media on disk: `loops/db_loop`, `loops/bg_loop`, `loops/under_db_loop`,
    `loops/zaver_loop`, `assets/intro_*`,
-   `assets/outro`, `assets/bg_pocasie`. Wipe files live in vMix (stingers), not Caspar. `gfx/logo-counter` is a template, not a media file.
+   `assets/outro`, `assets/bg_pocasie`. vMix plays the wipes as stingers (Caspar does not), but keep shared copies of the wipe files in the media tree under `wipes/` — where the Rundown Editor `wipe` piece `mediaPick` picker (subdir `wipes`) and readiness checks look. `gfx/logo-counter` is a template, not a media file.
 2. Templates: `<template-path>/gfx/*.html` from `demo-assets/template/` (no build).
 3. `caspar.config`: 4 channels (LED, look A, look B, clean GFX) with NDI on 2/3/4.
 4. DoubleBox Take: `PLAY {look}-118 "loops/db_loop"` + `OPACITY 1` on the claimed

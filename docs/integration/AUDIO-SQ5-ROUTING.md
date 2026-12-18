@@ -32,7 +32,8 @@ more than one stereo pair without an ASIO fork:
    additional **VB-CABLE** devices patched into SQ USB / Dante Via.
 
 ```text
-Caspar ch4 system-audio ──► VoiceMeeter VAIO
+vMix PROGRAM audio out (includes look A/B NDI audio,
+clean-GFX ch4 NDI audio and stinger SFX) ──► VoiceMeeter VAIO
                               ├─ A1 → SQ Loudspeaker (USB 1–2)
                               ├─ A2 → CABLE-B → SQ / DAW
                               └─ A3 → local monitor

@@ -114,8 +114,9 @@ ride the clean-GFX channel via `casparcg_graphics_headline` (4-121), per
 
 ### 5. Baseline / rundown start
 
-`logo-bug` should appear at rundown start and persist (`OutOnRundownEnd`). Wire in
-`rundown/baseline.ts` or equivalent — the `casparcg_graphics_logo` mapping
+**Superseded:** do not add `logo-bug` at rundown start. The countup (Počítadlo) comes only
+from the editorial `logo-bug` piece, and every on-screen element appears only while its
+piece is present. The `casparcg_graphics_logo` mapping
 (clean-GFX 4-123) exists but is unused today.
 
 ### 6. `packages/blueprints/src/common/definitions/objects.ts`
