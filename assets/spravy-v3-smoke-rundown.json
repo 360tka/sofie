@@ -1628,6 +1628,23 @@
 			"partId": "part-headlines-1-headline1"
 		},
 		{
+			"name": "LED BG: bg_loop.mov",
+			"rank": 4,
+			"float": false,
+			"pieceType": "bg-loop",
+			"start": 0,
+			"payload": {
+				"fileName": "loops/bg_loop.mov"
+			},
+			"editorChecked": false,
+			"id": "part-headlines-1-headline1-ledbg",
+			"duration": 0,
+			"playlistId": null,
+			"rundownId": "spravy-v3-smoke",
+			"segmentId": "seg-headlines",
+			"partId": "part-headlines-1-headline1"
+		},
+		{
 			"name": "Cam",
 			"rank": 2,
 			"float": false,
@@ -2149,7 +2166,7 @@
 		},
 		{
 			"name": "BGM: bg_music_a.wav",
-			"rank": 4,
+			"rank": 5,
 			"float": false,
 			"pieceType": "bg-music",
 			"start": 0,
