@@ -9,16 +9,17 @@ The Caspar FFmpeg consumer below only captures a single Caspar channel (ch2 = lo
 only), **not** the switched program, so it is **not applicable** for program recording.
 It remains valid only for ISO captures of an individual Caspar channel.
 
-# FFmpeg recording — single Caspar channel ISO (legacy)
+# FFmpeg recording — single Caspar channel ISO (not the program)
 
-Record the **PGM Caspar channel** (default **2**) with an FFmpeg consumer so you get
-the composed picture plus stereo PCM for post / podcast stems. Discrete multi-channel
+Record one **Caspar channel** (default **2** = look A only; not the switched program
+and not a composed PGM picture) with an FFmpeg consumer for an ISO of that look plus
+stereo PCM for post / podcast stems. Discrete multi-channel
 PCM needs the four-channel configuration below.
 
 ## Always-on consumer (`caspar.config`)
 
 ```xml
-<channel> <!-- 2 = PGM -->
+<channel> <!-- 2 = look A (ISO only) -->
   <video-mode>1080p5000</video-mode>
   <consumers>
     <!-- existing Screen / NDI / SDI … -->
@@ -70,7 +71,7 @@ more than stereo — default AAC/stereo encoders reject multi-channel layouts.
 
 | Goal | Approach |
 |------|----------|
-| Single PGM ISO | One ffmpeg consumer on ch2 (video + mixed stereo) |
+| Single-channel ISO (look A) | One ffmpeg consumer on ch2 (video + mixed stereo); not the program recording |
 | Separate music / VO | Multi-channel layout + `pan=Nc\|…`, or post-split the multi-channel MOV |
 | Per-file stems | Multiple Caspar channels each with their own ffmpeg consumer |
 

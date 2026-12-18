@@ -28,6 +28,9 @@ more than one stereo pair without an ASIO fork:
 1. Install **VB-Audio VoiceMeeter** (or Cakewalk/ASIO4ALL + multiple CABLE devices).
 2. Point Caspar channel consumers at VoiceMeeter inputs (or use one stereo out and
    split inside VoiceMeeter).
+   Set **vMix's audio output device** (Settings → Audio → Master) to
+   **VoiceMeeter VAIO** so vMix PROGRAM audio follows the diagram below
+   (vMix PROGRAM → VoiceMeeter → SQ-5).
 3. Route VoiceMeeter outputs to **SQ Loudspeaker** (WDM, stereo → SQ USB 1–2) and/or
    additional **VB-CABLE** devices patched into SQ USB / Dante Via.
 
