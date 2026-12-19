@@ -26,10 +26,10 @@ Four numbered roles; channel numbers are studio config
 
 | Channel | Role | Consumers | What lives here |
 |--------:|------|-----------|-----------------|
-| **1** | LED wall | Screen / NDI / SDI | editorial `bg-loop`, pod, headline ILU, LED audio bed |
+| **1** | LED wall | Screen / NDI / SDI | editorial `bg-loop`, pod, headline ILU, headline SFX (layer 80, LED room sound) |
 | **2** | Look A feed | NDI → vMix look input A | Full look stack (see layer map) |
 | **3** | Look B feed | NDI → vMix look input B | Same stack, `_b` mappings |
-| **4** | Clean GFX feed | NDI → vMix `cleanGfxInput`, keyed on Overlay 1 | Headline L3Ds, intro/outro, logo/countup, PGM audio bed |
+| **4** | Clean GFX feed | NDI → vMix `cleanGfxInput`, keyed on Overlay 1 | Headline L3Ds, intro/outro, logo/countup, headline SFX (layer 80) |
 
 ```text
 CasparCG                          vMix
@@ -50,8 +50,9 @@ DoubleBox right window composed by vMix DVE). Optional `look{AFeed,BFeed}Input`
 puts the Caspar look feed on layer 2 above the camera. Caspar only renders the
 look feed content (clips, ILU, db_loop, L3D) — the cam pane itself is a vMix input.
 
-**Audio:** beds are vMix inputs (`bedAInput`, `bedCInput`), not Caspar layer 80
-on the look channels — Caspar 80 remains only on LED 1 and clean-GFX 4.
+**Audio:** music beds are vMix inputs (`bedAInput`, `bedCInput`) driven by the
+`bg-music` piece. Caspar layer 80 carries only `assets/headline_sfx`, on LED 1
+(room sound) and clean-GFX 4 (program). Stem routing: [`AUDIO-SQ5-ROUTING.md`](./AUDIO-SQ5-ROUTING.md).
 
 **Editorial elements rule:** see [`SPRAVY-SHOW-FLOW.md`](./SPRAVY-SHOW-FLOW.md#editorial-elements-rule).
 
@@ -101,7 +102,7 @@ for the highest channel index.
 | Headline pod | `casparcg_led_pod_headline` | 112 | `assets/pod_headline` (headlines only) |
 | Calibration frame | `casparcg_led_testframe` | 114 | `assets/testframe` (pre-first-Take) |
 | Headline / záver ILU | `casparcg_ilu_player` | 115 | `clips/<name>` |
-| Audio bed / headline SFX | `casparcg_audio_bed` | 80 | `loops/bg_music_{a\|c\|d}`, `assets/headline_sfx` |
+| Headline SFX (room sound) | `casparcg_audio_bed` | 80 | `assets/headline_sfx` (music beds are vMix inputs) |
 
 **Nothing else on LED.** No intro/znelka, no wipe, no `l3d-*`, no logo, no camera,
 no story VT/SYN.
@@ -118,14 +119,14 @@ Same layer numbers on both channels; B uses the `*_b` mapping ids.
 | 117 | Inside-ILU `gfx/source` pill (above ILU, below db_loop) | `casparcg_graphics_inside_ilu` / `_b` |
 | 118 | `loops/db_loop` DoubleBox frame | `casparcg_pgm_doublebox_loop` / `_b` |
 | 119 | Calibration frame loop (pre-first-Take) | `casparcg_look_calib_frame` (B only) |
-| 120 | SYN/VT/weather clip (above db_loop so the frame keys over clip) | `casparcg_clip_player2` / `_b` |
+| 120 | SYN/VT/weather clip — above db_loop, so the opaque clip covers the frame where they overlap (DoubleBox clips are FILL-windowed inside it, so no overlap) | `casparcg_clip_player2` / `_b` |
 | 121 | L3D HTML (`l3d-*`, `gfx/pocasie`) | `casparcg_graphics_pgm_l3d` / `_b` |
 
 ### Clean GFX (channel 4) — overlays only
 
 | Layer | Content | Mapping id |
 |------:|---------|------------|
-| 80 | PGM-side bed mirror (beds themselves are vMix inputs) | `casparcg_audio_bed_pgm` |
+| 80 | Headline SFX `assets/headline_sfx` (music beds are vMix inputs) | `casparcg_audio_bed_pgm` |
 | 121 | Headline L3Ds + MOD nameplate (clean GFX) | `casparcg_graphics_headline` |
 | 122 | — unused (`GraphicsLowerThirdB` declared, never mapped) | — |
 | 123 | Logo / counter `gfx/logo-counter` | `casparcg_graphics_logo` |
