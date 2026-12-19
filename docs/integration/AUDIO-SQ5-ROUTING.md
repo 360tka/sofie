@@ -10,8 +10,9 @@ hardware mix.
 | Stem | Caspar origin | Typical SQ-5 USB / Dante in |
 |------|---------------|-----------------------------|
 | PGM program (stereo) | vMix PROGRAM output (Caspar feeds enter via NDI) | USB 1–2 or Dante 1–2 |
-| LED bed / kolíska | Channel **1** layer **80** (`casparcg_audio_bed`) | USB 3–4 |
-| PGM bed mirror | Clean-GFX channel **4** layer **80** (`casparcg_audio_bed_pgm`) | (or combined with LED bed) |
+| Kolíska beds | vMix bed inputs (from the `bg-music` piece) | In PGM program |
+| Headline SFX (PGM) | Clean-GFX channel **4** layer **80** (`casparcg_audio_bed_pgm`) → NDI → vMix | In PGM program, no separate stem |
+| LED room sound | Channel **1** layer **80** (`casparcg_audio_bed`), the same headline SFX for the LED | USB 3–4, a separate SQ channel kept **out** of the program mix |
 | SYN / ILU / VT | Look channels **2/3** → NDI → vMix look inputs | Keep on PGM bus; muted/ducked by blueprints under stingers |
 | Wipe SFX | vMix stinger file audio | Prefer discrete if SQ needs isolate |
 | Host mic | Console input (not Caspar) — ForceMuted under SYN/wipe | SQ mic channel |
@@ -25,12 +26,16 @@ silent while the stinger SFX plays.
 Stock Caspar **system-audio / OAL** is **stereo, one device**. To feed the SQ-5 with
 more than one stereo pair without an ASIO fork:
 
-1. Install **VB-Audio VoiceMeeter** (or Cakewalk/ASIO4ALL + multiple CABLE devices).
-2. Point Caspar channel consumers at VoiceMeeter inputs (or use one stereo out and
-   split inside VoiceMeeter).
-   Set **vMix's audio output device** (Settings → Audio → Master) to
-   **VoiceMeeter VAIO** so vMix PROGRAM audio follows the diagram below
-   (vMix PROGRAM → VoiceMeeter → SQ-5).
+1. Install **VB-Audio VoiceMeeter**. The vMix PROGRAM path below requires it (vMix's
+   master output must land on a VoiceMeeter input). Cakewalk/ASIO4ALL + multiple CABLE
+   devices only covers extra *Caspar* stems, not the program route.
+2. Set **vMix's audio output device** (Settings → Audio → Master) to **VoiceMeeter VAIO**,
+   so vMix PROGRAM audio follows the diagram below (vMix PROGRAM → VoiceMeeter → SQ-5).
+   Caspar channels **2/3/4** reach vMix over NDI, so their audio is **already in
+   PROGRAM**: give them **no** direct system-audio consumer (or keep it muted), or the
+   SQ-5 hears them twice. Only route **separate** stems directly, i.e. the LED bed on
+   channel **1** (not in vMix), to a *different* VoiceMeeter input / CABLE device, and
+   keep it out of the program bus.
 3. Route VoiceMeeter outputs to **SQ Loudspeaker** (WDM, stereo → SQ USB 1–2) and/or
    additional **VB-CABLE** devices patched into SQ USB / Dante Via.
 
