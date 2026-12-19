@@ -23,23 +23,21 @@ layer numbers are stable.
 
 | Layer | Mapping id | Payload | When |
 |------:|------------|---------|------|
-| 80 | `casparcg_audio_bed` | `loops/bg_music_{a\|c\|d}` LOOP + `assets/headline_sfx` hits | Baseline/segment beds; headline Take stings |
+| 80 | `casparcg_audio_bed` | `assets/headline_sfx` hits | Headline Take stings (LED room sound). Kolíska beds are vMix inputs, not Caspar |
 | 81 | `casparcg_audio_tick` | `assets/countup_ticks` | Countup milestone ticks (beside the bed) |
-| 100 | `casparcg_clip_player_preview` | — | Softie preview only |
 | 110 | `casparcg_clip_player1` | `loops/bg_loop` / `loops/under_db_loop` / `loops/zaver_loop` LOOP | Editorial `bg-loop` pieces only — **no baseline loop**; sticky until the next piece |
 | 112 | `casparcg_led_pod_headline` | `assets/pod_headline` | Headlines segment |
 | 114 | `casparcg_led_testframe` | `assets/testframe` | Pre-first-Take calibration |
 | 115 | `casparcg_ilu_player` | `clips/<headline>` / `clips/<zaver>` | Headline ILU; ilu-zaver avízo (PRELOAD lookahead so the Take is hot) |
 | 120–122 | `casparcg_graphics_ticker` / `_strap` / `_l3d` | — | Legacy; no active payload (`gfx/headline-fallback` retired/ignored) |
 | 123 | `casparcg_graphics_logo` (LED) | — | Deprecated — logo is clean-GFX 123 |
-| 200 | `casparcg_effects_player` | — | **Do not use** (legacy KEYER bug) |
 | 990 | `casparcg_debug_label_led` | — | Optional burn-in |
 
 **LED must not carry:** wipe, intro/outro, `l3d-*`, logo-bug, camera, story SYN.
 
 ```text
-990 debug      200 legacy   121 retired           115 ILU   114 testframe
-112 pod        110 bg-loop  100 preview            80 bed
+990 debug      121 retired  115 ILU   114 testframe
+112 pod        110 bg-loop   81 ticks   80 headline SFX
 ```
 
 ---
@@ -100,7 +98,7 @@ no routes, no wipes, no cam. Every element here is an editorial RE piece (headli
 
 | Layer | Mapping id | Payload | When |
 |------:|------------|---------|------|
-| 80 | `casparcg_audio_bed_pgm` | `loops/bg_music_{a\|c\|d}` | PGM-side bed mirror |
+| 80 | `casparcg_audio_bed_pgm` | `assets/headline_sfx` hits | Headline Take stings → NDI → vMix PROGRAM |
 | 81 | `casparcg_audio_tick_pgm` | `assets/countup_ticks` | Countup milestone ticks |
 | 121 | `casparcg_graphics_headline` | `gfx/l3d-headline`, `gfx/l3d-mod` | Headline L3Ds + MOD nameplate (clean GFX) |
 | 122 | — | — | Declared (`PgmChannelLayers.GraphicsLowerThirdB`), never mapped |
@@ -139,7 +137,7 @@ Stingers: `wipe`→Stinger1, `wipe_sjv`→Stinger2, `wipe_sport`→Stinger3,
 | `loops/under_db_loop` | 1-110 | Pre-rendered section/DoubleBox framing loop |
 | `loops/zaver_loop` | 1-110 | Closing-section LED loop |
 | `loops/db_loop` | look 118 | DoubleBox alpha frame (aka `dp_loop` on disk) |
-| `loops/bg_music_{a,c}` | 1-80 / clean-GFX 80 | Kolíska beds (a=main, c=Šport) |
+| `loops/bg_music_{a,c}` | — (vMix bed inputs) | Kolíska beds (a=main, c=Šport); not played by Caspar |
 | `wipes/wipe{,_sjv,_sport,_pocasie}` | — (vMix stinger files) | Not played by Caspar; the file name selects `Stinger1–4` |
 | `assets/pod_headline` | 1-112 | Headline pod underlay |
 | `assets/headline_sfx` | 1-80 / clean-GFX 80 | Headline sting hit |
