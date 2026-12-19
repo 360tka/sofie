@@ -1,5 +1,9 @@
 # CasparCG FFmpeg input buffers (DShow / Virtual Camera)
 
+> Note: the demo blueprints no longer open live capture producers in Caspar (the camera is a
+> vMix input; `pgmCameraProducer` / `pgmCameraVideoFilter` / `camIngestChannel` were removed
+> 2026-12-18). This doc applies only to a hand-rolled dshow/DeckLink producer.
+
 When PGM uses a live Windows capture producer such as:
 
 ```text
@@ -30,8 +34,7 @@ alongside `ffmpeg[dshow://…] Latency: N` warnings.
 | `<channels><channel><video-mode>` | Channel timing | Unrelated to FFmpeg capture buffer |
 | AMCP `LOADBG` / blueprint `noStarttime` | Producer start | Reduces A/V sync warnings; **does not** resize `rtbufsize` |
 
-Demo blueprints set `noStarttime: true` on live camera producers (see `pgmCamera.ts`) so DShow
-does not fight Sofie’s timeline clock. That helps sync but **does not** stop `rtbufsize` drops.
+`noStarttime: true` on a live producer stops DShow fighting Sofie’s timeline clock. That helps sync but **does not** stop `rtbufsize` drops.
 
 ## Fix: raise `rtbufsize` in Caspar server (recommended)
 
@@ -57,14 +60,14 @@ Rebuild CasparCG Server and redeploy. **`100M`** is a sane default for 1080p vir
 
 ### Optional: per-studio value (future)
 
-`pgmCameraDshowRtbufsize` is **not** exposed in studio config — stock CasparCG ignores
+A per-studio `rtbufsize` is **not** exposed in studio config — stock CasparCG ignores
 producer-side `rtbufsize` options. Until a patched server reads a media-content option,
 only the **global patch** above applies.
 
 ## Operational mitigations (no rebuild)
 
 1. **Lower OBS Virtual Camera output** to 1280×720 in OBS → Tools → Virtual Camera.
-2. **Reduce concurrent producers** on PGM channel 2 (fewer simultaneous file loops during camera
+2. **Reduce concurrent producers** on the affected channel (fewer simultaneous file loops during camera
    stress tests).
 3. **Deploy current demo blueprints** so `gfx/logo-counter` is not in rundown baseline — the counter
    latency lines at ~109 s often mean the old bundle still loads countup from segment 0.

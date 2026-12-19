@@ -1,5 +1,7 @@
 # Handoff: Blueprints — baseline LED loop → `loops/bg_loop`
 
+> **Superseded 2026-12-18:** the LED `loops/bg_loop` is no longer in the baseline; it plays only from an editorial `bg-loop` piece. Historical record below.
+
 **Status:** blueprints side **done** —
 [sofie-demo-blueprints#58](https://github.com/tojemoc/sofie-demo-blueprints/pull/58)
 merged (`LED_BACKGROUND_LOOP_FILE` → `loops/bg_loop`).

@@ -1,5 +1,7 @@
 # ADR 0002: Pre-build wipe scenes on background Caspar channels
 
+> **Superseded in part:** legacy (Caspar-switched / ATEM) mode removed 2026-12-18; hypercomposed Caspar + vMix is the only topology. Historical record below.
+
 **Status:** BG pre-build and PGM routing are implemented in blueprints ([#77](https://github.com/tojemoc/sofie-demo-blueprints/pull/77)); look-slot flips are wipe-gated. Default wipe mode is **OVERLAY**: per-file alpha wipes on PGM **205–208**, with both routes live on **110/111** and route visibility switched by MIXER keyframes. An experimental per-studio `casparcg.hypercomposed.wipeUseStingRouteTransition` flag (default **false**, Studio → CasparCG → Hypercomposed output channels) enables STING for classical `wipes/wipe` only, on canonical route layer **111**, using separate `wipes/wipe_mask` and `wipes/wipe_pm` assets; themed wipes remain overlays. **Requires Caspar ≥4 channels** (≥5 when CAM ingest is enabled). See [`OUTPUT_TOPOLOGY.md`](../integration/OUTPUT_TOPOLOGY.md) and [`DOUBLEBOX-PGM.md`](../integration/DOUBLEBOX-PGM.md).
 **Date:** 2026-09-03
 **Repos affected:** `tojemoc/sofie-demo-blueprints` (primary), Caspar `caspar.config`,

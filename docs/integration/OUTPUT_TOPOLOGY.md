@@ -10,29 +10,26 @@ DoubleBox compose + switching mechanics: [`DOUBLEBOX-PGM.md`](./DOUBLEBOX-PGM.md
 
 ---
 
-## Studio type decides the topology
+## One topology: hypercomposed Caspar + vMix
 
-`visionMixer.type` in the studio blueprint config picks one of two topologies:
-
-| `visionMixer.type` | Who switches program | Production status |
-|---|---|---|
-| `vMix` | vMix PROGRAM/stingers; Caspar renders look feeds + clean GFX | **Current SPRÁVY studio** |
-| anything else | Caspar PGM channel routes `route://N` + alpha wipe overlays | Legacy / fallback |
+vMix is the only vision mixer (`visionMixer.type` = `VMix`); there is no ATEM mode and
+no Caspar-switched fallback. `casparcg.hypercomposed.*` is a settings bag (channel
+numbers etc.), not a mode switch.
 
 ---
 
-## vMix topology (current)
+## Topology
 
-Five numbered roles; channel numbers are studio config
+Four numbered roles; channel numbers are studio config
 (`casparcg.hypercomposed.{ledChannel,bgChannelA,bgChannelB,pgmChannel}` — production uses
 **1 / 2 / 3 / 4**). No CAM ingest channel: the camera is a vMix input.
 
 | Channel | Role | Consumers | What lives here |
 |--------:|------|-----------|-----------------|
-| **1** | LED wall | Screen / NDI / SDI | `bg_loop`, pod, headline ILU, LED audio bed |
+| **1** | LED wall | Screen / NDI / SDI | editorial `bg-loop`, pod, headline ILU, headline SFX (layer 80, LED room sound) |
 | **2** | Look A feed | NDI → vMix look input A | Full look stack (see layer map) |
 | **3** | Look B feed | NDI → vMix look input B | Same stack, `_b` mappings |
-| **4** | Clean GFX feed | NDI → vMix `cleanGfxInput`, keyed on Overlay 1 | Headline L3Ds, intro/outro, logo/countup, PGM audio bed |
+| **4** | Clean GFX feed | NDI → vMix `cleanGfxInput`, keyed on Overlay 1 | Headline L3Ds, intro/outro, logo/countup, headline SFX (layer 80) |
 
 ```text
 CasparCG                          vMix
@@ -53,15 +50,18 @@ DoubleBox right window composed by vMix DVE). Optional `look{AFeed,BFeed}Input`
 puts the Caspar look feed on layer 2 above the camera. Caspar only renders the
 look feed content (clips, ILU, db_loop, L3D) — the cam pane itself is a vMix input.
 
-**Audio:** beds are vMix inputs (`bedAInput`, `bedCInput`), not Caspar layer 80
-on the look channels — Caspar 80 remains only on LED 1 and clean-GFX 4.
+**Audio:** music beds are vMix inputs (`bedAInput`, `bedCInput`) driven by the
+`bg-music` piece. Caspar layer 80 carries only `assets/headline_sfx`, on LED 1
+(room sound) and clean-GFX 4 (program). Stem routing: [`AUDIO-SQ5-ROUTING.md`](./AUDIO-SQ5-ROUTING.md).
+
+**Editorial elements rule:** see [`SPRAVY-SHOW-FLOW.md`](./SPRAVY-SHOW-FLOW.md#editorial-elements-rule).
 
 **Switching:** every Take emits one `vmix_me_program` object (look input, or the
 raw `cameraInput` when the part has no look media — never a black look feed).
 Wiped Takes fire `Stinger1–4` mapped from the wipe file (`wipe`→1, `wipe_sjv`→2,
 `wipe_sport`→3, `wipe_pocasie`→4) with a lead PREVIEW so the stinger airs the
 incoming input; hard cuts emit `Cut` at the keepalive point. Caspar sees **no**
-wipe PLAYs and **no** PGM route layers in this mode.
+wipe PLAYs and **no** PGM route layers.
 
 ### Ops: `caspar.config` — 4 channels
 
@@ -92,42 +92,17 @@ for the highest channel index.
 
 ---
 
-## Legacy Caspar-switched topology
-
-`visionMixer.type` ≠ `vMix`: five channels, Caspar does program switching itself.
-
-| Channel | Role | Consumers |
-|--------:|------|-----------|
-| **1** | LED | yes |
-| **2** | PGM | yes — route bus **110/111** + wipe overlays 205–208 + intro 210 + logo 123 + bed 80 |
-| **3** | Look A (DoubleBox-semantic) | none — render-only |
-| **4** | Look B (Full-semantic) | none — render-only |
-| **5** | CAM ingest | none — sole `DECKLINK`/`dshow` open; looks sample via `route://5` |
-
-Program switching: both `route://3` / `route://4` stay live on PGM 110/111 and
-MIXER opacity/volume keyframes cut at the air point while an alpha wipe overlays
-on **205–208** (one layer per wipe file). Optional experimental
-`casparcg.hypercomposed.wipeUseStingRouteTransition` uses a real STING on route
-layer 111 for classical `wipes/wipe` only (`wipe_mask` + `wipe_pm` assets).
-CAM ingest needs the 5th channel (`casparcg_pgm_camera_ingest`) — never open
-`DECKLINK`/`dshow` on 3/4-115 directly.
-
-Retired on vMix studios (mappings deleted): `casparcg_pgm_route*`,
-`casparcg_pgm_effects_player*`, `casparcg_pgm_camera_ingest`.
-
----
-
 ## Production allow-list
 
 ### LED (channel 1) — only these
 
 | Content | Mapping id | Layer | Path / template |
 |---------|------------|------:|-----------------|
-| Background loop | `casparcg_clip_player1` | 110 | `loops/bg_loop` (baseline); editorial RE `bg-loop` pieces such as `loops/under_db_loop` / `loops/zaver_loop` override it and persist until overwritten |
+| Background loop | `casparcg_clip_player1` | 110 | Editorial RE `bg-loop` (LED Background) pieces only (`loops/bg_loop`, `loops/under_db_loop`, `loops/zaver_loop`); **no baseline loop** — the LED is empty until the first piece, and each loop persists until the next one replaces it |
 | Headline pod | `casparcg_led_pod_headline` | 112 | `assets/pod_headline` (headlines only) |
 | Calibration frame | `casparcg_led_testframe` | 114 | `assets/testframe` (pre-first-Take) |
 | Headline / záver ILU | `casparcg_ilu_player` | 115 | `clips/<name>` |
-| Audio bed / headline SFX | `casparcg_audio_bed` | 80 | `loops/bg_music_{a\|c\|d}`, `assets/headline_sfx` |
+| Headline SFX (room sound) | `casparcg_audio_bed` | 80 | `assets/headline_sfx` (music beds are vMix inputs) |
 
 **Nothing else on LED.** No intro/znelka, no wipe, no `l3d-*`, no logo, no camera,
 no story VT/SYN.
@@ -138,29 +113,24 @@ Same layer numbers on both channels; B uses the `*_b` mapping ids.
 
 | Layer | Content | Mapping id (A / B) |
 |------:|---------|---------------------|
-| 110 | `loops/bg_loop` sticky underlay | `casparcg_look_bg_loop` / `_b` |
-| 114 | Calibration CAM (pre-first-Take) | `casparcg_look_calib_cam` (B only) |
-| 115 | Camera (legacy route producer; vMix composes cam on the input instead) | `casparcg_pgm_camera` / `_b` |
+| 110 | Weather full `loops/bg_loop` (part of the weather look, triggered by `wipe_pocasie`); otherwise empty — no look-channel fallback loop | `casparcg_look_bg_loop` / `_b` |
+| 115 | Camera slot — unused (vMix composes the cam on the look input) | `casparcg_pgm_camera` / `_b` |
 | 116 | Story ILU (`doublebox-ilu`), weather `assets/bg_pocasie` | `casparcg_pgm_ilu_player` / `_b` |
 | 117 | Inside-ILU `gfx/source` pill (above ILU, below db_loop) | `casparcg_graphics_inside_ilu` / `_b` |
 | 118 | `loops/db_loop` DoubleBox frame | `casparcg_pgm_doublebox_loop` / `_b` |
 | 119 | Calibration frame loop (pre-first-Take) | `casparcg_look_calib_frame` (B only) |
-| 120 | SYN/VT/weather clip — **vMix only** (moved above db_loop so the frame keys over clip) | `casparcg_clip_player2` / `_b` |
+| 120 | SYN/VT/weather clip — above db_loop, so the opaque clip covers the frame where they overlap (DoubleBox clips are FILL-windowed inside it, so no overlap) | `casparcg_clip_player2` / `_b` |
 | 121 | L3D HTML (`l3d-*`, `gfx/pocasie`) | `casparcg_graphics_pgm_l3d` / `_b` |
 
-Legacy Caspar-switched looks use clip layer **111** instead of 120 (below CAM).
-
-### PGM / clean GFX (channel 4 vMix, channel 2 legacy) — overlays only
+### Clean GFX (channel 4) — overlays only
 
 | Layer | Content | Mapping id |
 |------:|---------|------------|
-| 80 | Audio bed (legacy PGM bed; vMix beds live in vMix) | `casparcg_audio_bed_pgm` |
+| 80 | Headline SFX `assets/headline_sfx` (music beds are vMix inputs) | `casparcg_audio_bed_pgm` |
 | 121 | Headline L3Ds + MOD nameplate (clean GFX) | `casparcg_graphics_headline` |
 | 122 | — unused (`GraphicsLowerThirdB` declared, never mapped) | — |
 | 123 | Logo / counter `gfx/logo-counter` | `casparcg_graphics_logo` |
 | 210 | Intro / znelka / outro `assets/intro_*`, `assets/outro` | `casparcg_intro_player_pgm` |
-| 205–208 | **Legacy only:** alpha wipe overlays | `casparcg_effects_player_pgm*` |
-| 110/111 | **Legacy only:** always-live routes | `casparcg_pgm_route*` |
 
 ---
 
@@ -168,19 +138,19 @@ Legacy Caspar-switched looks use clip layer **111** instead of 120 (below CAM).
 
 | RE / piece | Caspar target |
 |------------|---------------|
-| `bg-loop` / baseline loop | LED **1-110** only |
+| `bg-loop` (LED Background) | LED **1-110** only (no baseline loop) |
 | `headline` ILU | LED **1-115** only — media-only, no 121 chrome |
-| `camera` | vMix: input layer 1 on the look input (no Caspar). Legacy: look **{ch}-115** `route://5` |
+| `camera` | vMix input layer 1 on the look input (no Caspar) |
 | `doublebox-ilu` | look **116** (claimed slot) |
 | DoubleBox `db_loop` | look **118** (phase-locked — see `DOUBLEBOX-PGM.md`) |
-| `video` / SYN / VT | look **120** (vMix) / **111** (legacy) |
+| `video` / SYN / VT | look **120** |
 | `l3d-*` story / `gfx/pocasie` | look **121** CG; `assets/bg_pocasie` underlay on **116** |
 | `source` / SRC | look **121** normally; look **117** with `insideIlu` (clipped inside the ILU rect) |
-| `l3d-headline`, `l3d-mod` | clean-GFX **4-121** (vMix) / PGM **2-121** (legacy) — `casparcg_graphics_headline` |
+| `l3d-headline`, `l3d-mod` | clean-GFX **4-121** — `casparcg_graphics_headline` |
 | `ilu-zaver` | LED **1-115** windowed + Full-look CAM — never `db_loop` |
-| `logo-bug` / countup | PGM **123** |
-| `wipe` | vMix: `Stinger1–4` on the Take. Legacy: **205–208** overlay |
-| `intro` / `outro` | PGM **210** |
+| `logo-bug` / countup | clean-GFX **4-123** |
+| `wipe` | vMix `Stinger1–4` on the Take (no Caspar PLAY) |
+| `intro` / `outro` | clean-GFX **4-210** |
 
 ---
 
@@ -188,7 +158,7 @@ Legacy Caspar-switched looks use clip layer **111** instead of 120 (below CAM).
 
 1. **Wrong feed** — story L3Ds ride the look channel feeding vMix; headline L3Ds
    ride the clean-GFX channel. Neither appears on LED.
-2. **AMCP fired?** Caspar log shows `CG {2|3}-121 ADD … "gfx/l3d-…"`.
+2. **AMCP fired?** Caspar log shows `CG {2|3|4}-121 ADD … "gfx/l3d-…"`.
 3. **Templates on disk?** `<template-path>/gfx/*.html` from `demo-assets/template/`
    (static files, no build).
 4. **Blank data** — `CG OK` means the template loaded; empty `title` still renders nothing.

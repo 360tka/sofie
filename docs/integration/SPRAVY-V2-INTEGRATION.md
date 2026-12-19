@@ -3,7 +3,7 @@
 Working agreement across the Sofie megarepo. Update when demo-assets, blueprints,
 rundown-editor, or core wiring changes.
 
-**Last updated:** 2026-11-25
+**Last updated:** 2026-12-19
 
 ---
 
@@ -14,7 +14,7 @@ v2 HTML templates from `tojemoc/sofie-demo-assets`.
 
 **Hypercomposed (LED ≠ program):** one Caspar renders LED + two look feeds +
 clean GFX; **vMix** switches program (look inputs, stingers, clean-GFX overlay).
-Legacy fallback: Caspar-switched PGM with `route://` + alpha wipes. Topology:
+Topology:
 [`OUTPUT_TOPOLOGY.md`](./OUTPUT_TOPOLOGY.md). Layers:
 [`CASPAR-DURABLE-LAYER-MAP.md`](./CASPAR-DURABLE-LAYER-MAP.md). DoubleBox +
 switching mechanics: [`DOUBLEBOX-PGM.md`](./DOUBLEBOX-PGM.md). Show spine:
@@ -38,7 +38,13 @@ switching mechanics: [`DOUBLEBOX-PGM.md`](./DOUBLEBOX-PGM.md). Show spine:
    `media-path` all resolve to the **same shared media tree** — the strings may
    differ when services mount it at different locations (Docker volumes, NAS
    shares); the files must be the same. Clips live under `<root>/clips/`.
-5. `caspar.config`: ≥4 channels (vMix) / ≥5 (legacy + cam ingest); restart Caspar on change.
+5. RE type manifests: when `assets/` changed, update the RE's copy first (nested
+   megarepo: pull `tojemoc/sofie`; standalone/Docker: bump the pinned SHA +
+   checksums — [`MEGAREPO-ASSETS-FETCH.md`](./MEGAREPO-ASSETS-FETCH.md)), then
+   **Settings → Connection → Reload type manifests from assets** on the running RE
+   **before** operators create parts, so new parts use the current presets
+   (see `assets/README.md` → Consumers).
+6. `caspar.config`: 4 channels (LED, look A, look B, clean GFX); restart Caspar on change.
 
 ## Caspar clipName contract
 
@@ -50,8 +56,8 @@ templates expose `window.play() / stop() / update(data)`.
 | `clipName` | `update(data)` fields | Lands on |
 |------------|----------------------|----------|
 | `gfx/headline` | `iluFile` | LED 115 ILU media |
-| `gfx/l3d-headline` | `title`, `subtitle` (aliases `headline`/`subline`) | clean-GFX 4-121 (vMix) / PGM 2-121 (legacy) |
-| `gfx/l3d-mod` | `name`, `title` | clean-GFX 4-121 (vMix) / PGM 2-121 (legacy) |
+| `gfx/l3d-headline` | `title`, `subtitle` (aliases `headline`/`subline`) | clean-GFX 4-121 |
+| `gfx/l3d-mod` | `name`, `title` | clean-GFX 4-121 |
 | `gfx/l3d-tema` | `headline` | look 121 |
 | `gfx/l3d-syn` | `name`, `role` (replaces retired `l3d-predstavovak`) | look 121 |
 | `gfx/l3d-sjv` | `kicker`, `headline` | look 121 |
@@ -60,7 +66,7 @@ templates expose `window.play() / stop() / update(data)`.
 | `gfx/pocasie` | flat `<REGION>_temp` / `_name` / `_delay` / `_img` keys (`BA_temp`, `BB_name`, …). Blueprints derive them from the editor's `cities` JSON `[{region,name,temp,…}]` — `cities` itself is not sent | look 121 + `assets/bg_pocasie` on 116 |
 | `gfx/ilu-zaver` | `iluFile` | LED 115 windowed (never DoubleBox) |
 | `gfx/outro` | — | PGM |
-| `gfx/logo-bug` | — | PGM 123, `OutOnRundownEnd` |
+| `gfx/logo-counter` | countup data (from the `logo-bug` / Počítadlo piece) | clean-GFX 4-123 |
 
 **Removed — do not reference:** `gfx/headline-fallback` (retired/ignored; headline ILUs are media-only),
 `gfx/l3d`, `gfx/mod-l3d`, `gfx/head-spravy`, `gfx/ticker`, `gfx/strap`, `gfx/wipe`, `gfx/head`,
@@ -72,7 +78,7 @@ templates expose `window.play() / stop() / update(data)`.
 <media-path>/
   loops/    bg_loop, under_db_loop, zaver_loop, db_loop, bg_music_{a,c,d}
   clips/    ILU, VT, VO, SYN (rundown-specific)
-  wipes/    wipe{,_sjv,_sport,_pocasie}  (legacy overlay mode; vMix uses stingers)
+  wipes/    wipe{,_sjv,_sport,_pocasie}  (vMix stinger files; Caspar never plays them)
   assets/   pod_headline, headline_sfx, testframe, countup, intro_*, outro, bg_pocasie
 ```
 
@@ -110,7 +116,7 @@ GFX). ILU parts never autoNext — Start `0`, begin on Take.
 # look probe (channel 2 or 3 — whichever slot was claimed)
 CG 2-121 ADD 1 "gfx/l3d-syn" 1 "{\"name\":\"Peter Pellegrini\",\"role\":\"Prezident SR\"}"
 CG 4-121 ADD 1 "gfx/l3d-headline" 1 "{\"title\":\"Test\",\"subtitle\":\"sub\"}"
-CG 4-123 ADD 1 "gfx/logo-bug" 1
+CG 4-123 ADD 1 "gfx/logo-counter" 1
 PLAY 1-115 "clips/headline1"
 ```
 

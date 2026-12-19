@@ -25,6 +25,9 @@
 						"payload": { "camNo": 1 }
 					},
 					{
+						"pieceType": "pod-headline"
+					},
+					{
 						"pieceType": "bg-music",
 						"name": "BGM: bg_music_a.wav",
 						"payload": { "fileName": "loops/bg_music_a.wav" }
@@ -45,6 +48,9 @@
 						"pieceType": "camera",
 						"name": "Cam 1",
 						"payload": { "camNo": 1 }
+					},
+					{
+						"pieceType": "pod-headline"
 					}
 				]
 			},
@@ -62,6 +68,9 @@
 						"pieceType": "camera",
 						"name": "Cam 1",
 						"payload": { "camNo": 1 }
+					},
+					{
+						"pieceType": "pod-headline"
 					}
 				]
 			}

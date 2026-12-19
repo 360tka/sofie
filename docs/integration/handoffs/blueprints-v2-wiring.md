@@ -91,7 +91,7 @@ Today: regex routes ticker/strap/fullscreen; **default → `CasparCGGraphicsLowe
 
 You must:
 
-- Route `logo-bug` → `casparcg_graphics_logo` (clean-GFX 4-123 vMix / 2-123 legacy)
+- Route `logo-bug` → `casparcg_graphics_logo` (clean-GFX 4-123)
   with `PieceLifespan.OutOnRundownEnd`
 - Route fullscreen-style templates (`weather`, `outro`) appropriately
 - Ensure `content.data` spreads **all** `object.attributes` (v2 fields), not only
@@ -114,9 +114,13 @@ ride the clean-GFX channel via `casparcg_graphics_headline` (4-121), per
 
 ### 5. Baseline / rundown start
 
-`logo-bug` should appear at rundown start and persist (`OutOnRundownEnd`). Wire in
-`rundown/baseline.ts` or equivalent — the `casparcg_graphics_logo` mapping
-(clean-GFX 4-123 vMix / 2-123 legacy) exists but is unused today.
+**Superseded:** do not add `logo-bug` at rundown start. The countup (Počítadlo) comes only
+from the editorial `logo-bug` piece, and every on-screen element appears only while its
+piece is present (full rule and exceptions:
+[`../SPRAVY-SHOW-FLOW.md`](../SPRAVY-SHOW-FLOW.md#editorial-elements-rule)). The
+`casparcg_graphics_logo` mapping (clean-GFX 4-123) is the durable layer for
+`gfx/logo-counter` (TEMPLATE + CG UPDATE), driven only by the editorial `logo-bug`
+piece; see [`../CASPAR-DURABLE-LAYER-MAP.md`](../CASPAR-DURABLE-LAYER-MAP.md).
 
 ### 6. `packages/blueprints/src/common/definitions/objects.ts`
 
@@ -131,7 +135,7 @@ Add/adjust blueprint unit tests and smoke rundown JSON for at least MVP types.
 
 ## Friday MVP scope (do this first)
 
-1. `gfx/logo-bug` — baseline
+1. Editorial `logo-bug` piece (Počítadlo, `gfx/logo-counter`) — no baseline
 2. `gfx/l3d-tema` — `headline`
 3. `gfx/l3d-mod` — `name`
 4. `gfx/l3d-headline` — `title`, `subtitle`

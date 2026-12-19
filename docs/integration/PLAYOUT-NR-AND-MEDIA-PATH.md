@@ -14,7 +14,7 @@ marked that ExpectedPackage **not ready**.
 |-------------|-----------------------------------|
 | Voice Over | SYN / VO clip under `clips/…` (media file) |
 | ILU | Headline illustration clip (`clips/HEADLINE*.mov`, etc.) |
-| Lower Third | DoubleBox ILU media (or legacy L3D package) |
+| Lower Third | DoubleBox ILU media |
 | Audio Bed | `loops/bg_music_*` |
 | PGM DoubleBox frame | `loops/db_loop` |
 
@@ -94,18 +94,6 @@ false`). Package Manager still **verifies** files for NR badges; it no longer
 copies or deletes. After uploading a new blueprint bundle, **Apply Configuration**
 so Core/PM pick up the containers. HTTP-proxy thumbnails stay writable (not the
 NAS media tree).
-
-## Related black PGM after DoubleBox → SYN
-
-If AMCP shows `PLAY 2-110 route://3-0` (layer **0**) instead of `route://3`, PGM is routing an empty layer while the SYN clip plays on `3-110` → black program. Blueprints after the full-channel route fix emit `layer: null` so casparcg-state serializes a full-channel mix. Upload a fresh blueprint bundle + Activate.
-
-## Dual OBS Virtual Camera / DeckLink `EnableVideoInput` fail
-
-Live capture is exclusive. Opening `dshow://` or `DECKLINK DEVICE 1` on **both**
-`3-115` and `4-115` fails the second open. Blueprints open the producer **once** on CAM
-ingest channel **5** and look layers PLAY `route://5`. Camera mappings use
-`LookaheadMode.NONE`. Still raise `rtbufsize` per [`CASPAR-FFMPEG-BUFFERS.md`](./CASPAR-FFMPEG-BUFFERS.md).
-`caspar.config` must declare channel 5 or Sofie gets `400` on ingest / `route://5`.
 
 ## Debug channel labels
 

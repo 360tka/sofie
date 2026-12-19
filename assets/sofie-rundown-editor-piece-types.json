@@ -139,6 +139,16 @@
 		"techOnly": true
 	},
 	{
+		"id": "pod-headline",
+		"entityType": "piece",
+		"name": "LED Headline Pod",
+		"shortName": "Pod",
+		"colour": "#6b7280",
+		"includeTypeInName": true,
+		"payload": [],
+		"techOnly": true
+	},
+	{
 		"id": "l3d-tema",
 		"entityType": "piece",
 		"name": "L3D Téma",
@@ -351,7 +361,7 @@
 				"id": "volume",
 				"label": "ILU volume (0–1)",
 				"type": "number",
-				"default": 0.5
+				"default": 0.1
 			}
 		]
 	},
@@ -379,7 +389,7 @@
 				"id": "volume",
 				"label": "ILU volume (0–1)",
 				"type": "number",
-				"default": 0.5
+				"default": 0.1
 			}
 		]
 	},
@@ -407,7 +417,7 @@
 				"id": "volume",
 				"label": "ILU volume (0–1)",
 				"type": "number",
-				"default": 0.5
+				"default": 0.1
 			}
 		]
 	},

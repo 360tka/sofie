@@ -1,13 +1,25 @@
-# FFmpeg recording — PGM video + discrete audio
+# PGM recording — vMix PROGRAM (ffmpeg-from-Caspar not applicable)
 
-Record the **PGM Caspar channel** (default **2**) with an FFmpeg consumer so you get
-the composed picture plus stereo PCM for post / podcast stems. Discrete multi-channel
+**Primary method:** the program recording is the switched **vMix PROGRAM** output (look A/B,
+clean GFX, stingers, camera, beds). Blueprints insert a vMix `RECORDING { on: true }` piece
+(layer `vmix_recording`) on the first on-air Take; it stops when the rundown ends
+(one show = one recording).
+
+The Caspar FFmpeg consumer below only captures a single Caspar channel (ch2 = look A
+only), **not** the switched program, so it is **not applicable** for program recording.
+It remains valid only for ISO captures of an individual Caspar channel.
+
+# FFmpeg recording — single Caspar channel ISO (not the program)
+
+Record one **Caspar channel** (default **2** = look A only; not the switched program
+and not a composed PGM picture) with an FFmpeg consumer for an ISO of that look plus
+stereo PCM for post / podcast stems. Discrete multi-channel
 PCM needs the four-channel configuration below.
 
 ## Always-on consumer (`caspar.config`)
 
 ```xml
-<channel> <!-- 2 = PGM -->
+<channel> <!-- 2 = look A (ISO only) -->
   <video-mode>1080p5000</video-mode>
   <consumers>
     <!-- existing Screen / NDI / SDI … -->
@@ -59,12 +71,12 @@ more than stereo — default AAC/stereo encoders reject multi-channel layouts.
 
 | Goal | Approach |
 |------|----------|
-| Single PGM ISO | One ffmpeg consumer on ch2 (video + mixed stereo) |
+| Single-channel ISO (look A) | One ffmpeg consumer on ch2 (video + mixed stereo); not the program recording |
 | Separate music / VO | Multi-channel layout + `pan=Nc\|…`, or post-split the multi-channel MOV |
 | Per-file stems | Multiple Caspar channels each with their own ffmpeg consumer |
 
-Blueprints do **not** emit RECORD timeline objects by default — recording is an ops /
-`caspar.config` concern so ISO does not depend on rundown take.
+Caspar ISO recording is an ops / `caspar.config` concern and does not depend on rundown
+take; program recording is the vMix `RECORDING` object described above.
 
 ## Related
 

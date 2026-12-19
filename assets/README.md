@@ -3,12 +3,9 @@
 Piece / part / segment type manifests and the SPRÁVY smoke rundown live **here** —
 in the `tojemoc/sofie` megarepo — not in `sofie-demo-blueprints` or `unopus`.
 
-Caspar channel/layer map (camera = PGM **2-115**, DoubleBox ILU = **2-116**):
+Caspar channel/layer map (LED 1, look A/B 2/3, clean GFX 4; the camera is a vMix
+input, DoubleBox ILU = look **116**):
 [`docs/integration/OUTPUT_TOPOLOGY.md`](../docs/integration/OUTPUT_TOPOLOGY.md).
-
-```text
-PLAY 2-115 "dshow://video=OBS Virtual Camera"
-```
 
 | File | Purpose |
 |------|---------|
@@ -18,36 +15,27 @@ PLAY 2-115 "dshow://video=OBS Virtual Camera"
 | `spravy-v3-smoke-rundown.json` | End-to-end smoke rundown (`spravy-v3-smoke`) |
 
 Piece types are kept in sync with the smoke rundown. Sofie **Intro** parts need
-piece type **`intro`** (“Intro overlay” — alpha/znelka on **PGM layer 210**, never
+piece type **`intro`** (“Intro overlay” — alpha/znelka on **clean-GFX 4-210**, never
 LED), not a plain `video`. Also keep `bg-loop` and `wipe`. Thematic DoubleBox
-parts use piece type **`doublebox-ilu`** (PGM left window) — not `headline` —
+parts use piece type **`doublebox-ilu`** (look-feed left window) — not `headline` —
 plus `l3d-tema` + `camera`. Legacy demo pieces
 `remote` / `split` / `guest` (and part presets REMI / DVE / Guest) were removed.
 
 Smoke Intro uses `assets/intro_michal` (disk `assets/intro_michal.mov`). LED
-allow-list is **headline ILU + loop only**: blueprints baseline `loops/bg_loop`
-plus editorial **LED Background** (`bg-loop`) pieces. Presenter MOD and other L3Ds are
-**PGM**. See integration log and
+allow-list is **headline ILU + loop + pod only**: editorial **LED Background**
+(`bg-loop`) and `pod-headline` pieces — there is no baseline loop. Presenter MOD
+and other L3Ds ride the **clean-GFX / look** feeds. See integration log and
 `docs/integration/RE-READINESS-AND-PLAYOUT-UX.md`.
 Standalone **SRC** piece type id is `source` → Caspar template **`gfx/source`**
 (demo-assets `template/gfx/source.html` / deploy `gfx/source.html`). Preview
 id `source`. If the pill does nothing on air, confirm that HTML template is on
 the Caspar template path and Sofie Reset Rundown after reload.
 
-Wipes: piece type `wipe` → PGM layers **205–208** by file (`wipes/wipe` → **205**,
-`wipe_sjv` → **206**, `wipe_sport` → **207**, `wipe_pocasie` → **208`). Canonical
-map: `docs/integration/CASPAR-DURABLE-LAYER-MAP.md`. See also
-`docs/integration/DOUBLEBOX-PGM.md` and
-`docs/integration/handoffs/blueprints-baseline-bg-loop.md`.
-
-The default blueprints wipe mode is the **OVERLAY** path (studio config flag off):
-per-file PGM `LOADBG` + hot `PLAY` on 205–208, with the always-live PGM routes switched
-by MIXER keyframes. An experimental, per-studio
-`casparcg.hypercomposed.wipeUseStingRouteTransition` option (Studio → CasparCG →
-Hypercomposed output channels; default **false**) enables STING for classical
-`wipes/wipe` only. That STING uses `wipes/wipe_mask` (B/W matte) and `wipes/wipe_pm`
-(premultiplied colour overlay) on the canonical PGM route layer 111; themed wipes remain
-OVERLAYs on 206–208. These are Caspar media files, not files included in this manifest repo.
+Wipes: piece type `wipe` → a vMix stinger on the Take, chosen by file (`wipes/wipe` →
+`Stinger1`, `wipe_sjv` → `Stinger2`, `wipe_sport` → `Stinger3`, `wipe_pocasie` →
+`Stinger4`). Caspar never plays wipe files; load the same `.mov` files into the vMix
+stinger slots. Canonical map: `docs/integration/OUTPUT_TOPOLOGY.md`; see also
+`docs/integration/DOUBLEBOX-PGM.md`.
 
 ## Media folder layout (`bg-loop`, wipe, clips, assets)
 
@@ -75,9 +63,7 @@ emitting ExpectedPackages (`toPackageManagerPath`); timeline `PLAY` still uses
   loops/db_loop.mov           ← DoubleBox compositing frame (alpha, 32s, bg_loop baked in)
   loops/bg_music_a.wav        ← A-block background music
   loops/bg_music_c.wav        ← C-block background music (declared from Šport)
-  wipes/wipe.mov              ← disk; PLAY / piece path often `wipes/wipe` (SFX embedded)
-  wipes/wipe_mask.mov         ← optional STING-trial B/W luma matte for classical wipe
-  wipes/wipe_pm.mov           ← optional STING-trial premultiplied colour overlay
+  wipes/wipe.mov              ← vMix Stinger1 file; piece path `wipes/wipe` (SFX embedded)
   assets/intro_michal.mov     ← disk; intro piece `fileName` often `assets/intro_michal`
   clips/<yy-mm-dd>/HEADLINE1.mov
                               ← daily disk filename (ILU / VT); PLAY → `clips/<yy-mm-dd>/HEADLINE1`
@@ -95,47 +81,32 @@ emitting ExpectedPackages (`toPackageManagerPath`); timeline `PLAY` still uses
 - Rundown Editor `mediaPick.subdir` (`loops` / `wipes` / `clips` / `assets`) only
   scopes the picker UI under the ingest root — the saved `fileName` must include
   the full relative path, including `clips/<yy-mm-dd>/` for editorial clips.
-- `bg-loop` plays on LED ClipPlayer1 (layer 110) only. Baseline loops
-  `loops/bg_loop` at priority 0; a `bg-loop` piece overrides at priority 1 and is
-  sticky (`OutOnRundownEnd`) until the next `bg-loop` piece replaces it. Smoke carries
-  `loops/under_db_loop.mov` on the first topic DoubleBox and `loops/zaver_loop.mov` on
-  Záver; it does not carry a `bg-loop` piece on Intro.
-  There is **no** PGM companion/`bg_loop` fallback on ClipPlayer2.
-  Blueprints baseline uses the same basename
-  ([sofie-demo-blueprints#58](https://github.com/tojemoc/sofie-demo-blueprints/pull/58)).
+- `bg-loop` plays on LED ClipPlayer1 (layer 110) only. There is no baseline loop:
+  the LED is empty until the first `bg-loop` piece, which is sticky
+  (`OutOnRundownEnd`) until the next `bg-loop` piece replaces it. Smoke carries
+  `loops/bg_loop.mov` on the first headline, `loops/under_db_loop.mov` on the first
+  topic DoubleBox and `loops/zaver_loop.mov` on Záver; no `bg-loop` piece on Intro.
+  There is no look-channel fallback loop.
 - `db_loop.mov` is the **DoubleBox compositing frame** — a 32-second alpha loop
   with `bg_loop` baked in plus the blue animated border with two cutouts (left =
-  ILU/content, right = camera). It plays on **PGM layer 118** (above CAM **115** /
-  ILU **116** / inside-ILU SRC **117**, below L3D 121) on **DoubleBox Takes only**
-  (`WithinPart`). Headlines,
+  ILU/content, right = camera). It plays on **look layer 118** (above ILU **116** /
+  inside-ILU SRC **117**, below clip 120 / L3D 121) on **DoubleBox Takes only**
+  (`WithinPart`); vMix composes the camera beneath the look feed. Headlines,
   post-intro MOD, SYN, and weather stay fullscreen and do not keep `db_loop`.
-- `bg-music` piece type plays background music on `CasparCGAudioBed` (LED ch1
-  layer 80). Blueprints baseline Caspar PLAY uses extensionless `loops/bg_music_a`
-  / `loops/bg_music_c`; smoke stores disk paths `loops/bg_music_a.wav` /
-  `loops/bg_music_c.wav` in piece `fileName` so ExpectedPackage /
-  `LOCAL_FOLDER` match the real files (extensionless `loops/` paths are mapped
-  to `.mov` by `toPackageManagerPath`, which is wrong for `.wav`). Smoke includes
-  a `bg-music` bed-A piece on `HEADLINE1` and a bed-C swap piece on the first
-  Šport part. During Intro the bed is muted (blueprints `mixer.volume: 0` override).
-- Wipe default duration in blueprints is **2500 ms** (full stinger overlay). The
-  **cut point** — when the screen is fully covered and underlying content switches
-  — defaults to **380 ms** (19 frames @ 50 fps) and is editable per wipe piece via
-  payload `cutPoint` (milliseconds) in the Rundown Editor. Blueprints read
-  `attributes.cutPoint` and fall back to `WIPE_CUT_POINT_MS` when unset. On-air
-  scheduling adds Caspar PLAY→frame0 latency (`WIPE_PLAYOUT_LATENCY_MS`, **380 ms**)
-  plus a half-frame cover bias for classical `wipes/wipe` (**~780 ms** Take-relative
-  on same-slot openings). Do not raise global latency for **Full↔DB**-only timing
-  issues (cross-slot air-cut bias is retired) or other wipes go late.
-  Do not pad RE `cutPoint` to fix early cuts. Sofie
-  only holds the previous look for each piece's `postrollDuration` past Take into
-  that keepalive window — so `cutPoint` must not exceed the reserved postroll.
-  Blueprints reserve ≥2500 ms look-MEDIA postroll by default; a cutPoint above
-  that window needs matching longer postroll (within a segment, blueprints raise
-  the previous part to the next wipe's cutPoint). On a wiped first DoubleBox,
-  `gfx/logo-counter` is also revealed at that cut (under the wipe), not at Take. Wipe
-  SFX is embedded in the `.mov`; Sisyfos playback channels are force-muted for
-  the wipe window so the SFX is isolated.
-- `intro` must PLAY on **PGM** (target layer 210). A `404` on
+- `bg-music` piece type selects the music bed on the vMix bed inputs (`bedAInput` /
+  `bedCInput`) — Caspar does not play beds. Smoke stores disk paths
+  `loops/bg_music_a.wav` / `loops/bg_music_c.wav` in piece `fileName` and includes
+  a bed-A piece on `HEADLINE1` and a bed-C swap piece on the first Šport part.
+  Caspar layer 80 carries only `assets/headline_sfx`.
+- Wipe default duration in blueprints is **2500 ms**. The **cut point** — when the
+  screen is fully covered and the underlying input switches — defaults to **380 ms**
+  (19 frames @ 50 fps) and is editable per wipe piece via payload `cutPoint`
+  (milliseconds) in the Rundown Editor; blueprints fall back to `WIPE_CUT_POINT_MS`
+  when unset. Sofie only holds the previous look for each piece's
+  `postrollDuration` past Take, so `cutPoint` must not exceed the reserved postroll
+  (blueprints reserve ≥2500 ms look postroll by default). Wipe SFX is embedded in
+  the stinger `.mov`.
+- `intro` must PLAY on **clean GFX** (layer 210). A `404` on
   `PLAY … "clips/<yy-mm-dd>/HEADLINE1"` means the file is missing from the Caspar
   media folder — ingest/copy it; the rundown path is already correct.
 - Do **not** put loops under `clips/` — those are editorial clips.
