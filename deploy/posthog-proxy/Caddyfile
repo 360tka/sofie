@@ -2,7 +2,7 @@
 #
 # Sofie Core / Rundown Editor browsers send to this proxy (POSTHOG_API_HOST),
 # so only the Docker host needs outbound HTTPS + public DNS — operator PCs
-# need neither. Region is set by env (EU default, see docs/ops/POSTHOG.md).
+# need neither. Region is set by env (EU default, see docs/integration/POSTHOG.md).
 {
 	auto_https off
 	admin off
