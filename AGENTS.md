@@ -25,13 +25,14 @@ working inside that submodule.
 
 ### Pull requests
 
-The user opens PRs themselves. After pushing a branch, hand over a compare link in this exact
-form (base branch first, then `tojemoc:<repo>:<branch>`), e.g.:
+After pushing a branch, open a **draft** PR with the `gh` CLI (available on every agent
+machine) against the repo's default branch, e.g.:
 
-`https://github.com/tojemoc/sofie-demo-blueprints/compare/develop...tojemoc:sofie-demo-blueprints:<branch>?expand=1`
+`gh pr create --draft --base develop --title "<title>" --body "<body>"`
 
-Blueprints PRs target `develop`. On the local Windows studio machine there is no `gh` CLI and no
-git identity configured; ask which identity to use per commit and pass it per-command —
+Blueprints PRs target `develop`; the other repos target `main`. When no git identity is
+configured (e.g. the local Windows studio machine), ask which identity to use per commit and
+pass it per-command —
 `git -c user.name="<name>" -c user.email="<email>" commit ...` sets both author and committer
 (never change git config).
 
