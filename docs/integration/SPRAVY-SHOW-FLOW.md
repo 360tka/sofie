@@ -66,6 +66,38 @@ Intentional exceptions (not pieces of their own):
 Countup (`logo-bug` / Počítadlo) duration: a **nonzero** piece duration ends the countup at
 `start + duration`; duration `0`/unset runs it to rundown end.
 
+## How long each piece stays on screen
+
+What deleting an RE piece does on air. Source: blueprint piece lifespans (`develop` @ `a0a10d4b`);
+read from code, not verified on air.
+
+**Own part only.** Deleting the piece removes it from that part, nothing else:
+Camera, Zdroj, Synchron (SYN), Headline Clip, ILU (DoubleBox), all L3Ds (Téma, Moderátor,
+Headline, Synchrón, SJV, Šport, Odporúčanie), Počasie Mapka, Intro overlay, PGM wipe.
+
+**Until the segment ends.** LED Headline Pod (`pod-headline`): once on air it stays through
+every later part of the same segment (it mixes out at the headlines→intro segment boundary).
+Deleting it from HEADLINE2 changes nothing while HEADLINE1 still has one; delete every earlier
+copy in the segment to stop it sooner.
+
+**Until the rundown ends, unless replaced by a later piece of the same type:**
+
+| RE piece | Ends when |
+|----------|-----------|
+| LED Background (`bg-loop`) | the next LED Background piece |
+| Music Bed (`bg-music`) | the next Music Bed |
+| Počítadlo (`logo-bug`) | its own nonzero duration (see above), else rundown end. The piece *is* the countup (`gfx/logo-counter`); no piece → no countup |
+| Záver Clip (`ilu-zaver`) | rundown end (holds through the outro) |
+| Outro | rundown end (holds its last frame) |
+
+**No piece of their own** (deleting pieces cannot remove them):
+
+- DoubleBox frame `db_loop` — every DoubleBox part; carries across consecutive DoubleBoxes,
+  drops after the last one in the segment.
+- Headline SFX (`assets/headline_sfx`) — every headline part.
+- Music fade-out at the outro (`BG music mute`).
+- Hidden `OutOnRundownEnd` clears that kill the pre-first-Take test frame / loops — nothing visible.
+
 ## Templates (demo-assets)
 
 | Piece type | Caspar | Source |
