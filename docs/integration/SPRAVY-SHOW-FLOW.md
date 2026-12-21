@@ -62,6 +62,9 @@ Intentional exceptions (not pieces of their own):
   `wipe_pocasie` wipe piece (there is no fallback `bg_loop` on other looks).
 - Config-gated debug channel labels and pre-first-Take rehearsal calibration
   (`assets/testframe`, calibration `db_loop`).
+- Pre-first-Take LED dress: from rundown activation until the first Take the LED runs
+  the headline `bg_loop` (1-110) + `assets/pod_headline` (1-112) so the recording never
+  opens on black. Baseline only (`.before_first_part`); the headline pieces own it after.
 
 Countup (`logo-bug` / Počítadlo) duration: a **nonzero** piece duration ends the countup at
 `start + duration`; duration `0`/unset runs it to rundown end.
