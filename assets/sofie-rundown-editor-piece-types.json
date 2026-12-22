@@ -300,8 +300,13 @@
 				"id": "source",
 				"label": "Source",
 				"type": "string",
-				"includeInName": true,
-				"default": "Zdroj: "
+				"includeInName": true
+			},
+			{
+				"id": "sourcePrefix",
+				"label": "Prefix with \"Zdroj: \"",
+				"type": "boolean",
+				"default": true
 			},
 			{
 				"id": "insideIlu",
