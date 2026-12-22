@@ -47,9 +47,11 @@ next part (`onSetAsNext`) and also handles cross-segment / re-next cases.
 | Non-frame look part, claimed slot | `*_db_loop_hold` piece, `OPACITY 0` — stale reveals can't linger on air |
 | Next part owns frame, current part armed | idle-preview `OPACITY 1` on the idle slot at `offAirMs + 1500` |
 
-`db_loop` is `OutOnSegmentEnd` on DoubleBox parts only, so DB→SYN→DB inside a
-tema keeps the frame; it dies with the segment — SJV / Šport / Počasie /
-ZAVER+AVIZO never keep a stray frame. Production file may be `dp_loop.mov` —
+`db_loop` is `OutOnSegmentEnd` on DoubleBox parts only, narrowed to `WithinPart`
+when the next part is not a DoubleBox: consecutive DoubleBoxes in one segment keep
+the frame, DB→SYN→DB ends it when the SYN starts (the second DB plays a fresh one),
+and it dies with the segment — SJV / Šport / Počasie / ZAVER+AVIZO never keep a
+stray frame. Production file may be `dp_loop.mov` —
 place/symlink as `loops/db_loop`.
 
 **ZAVER+AVIZO is never a DoubleBox.** An active `gfx/ilu-zaver` object vetoes

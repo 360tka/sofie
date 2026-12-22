@@ -92,8 +92,8 @@ copy in the segment to stop it sooner.
 
 **No piece of their own** (deleting pieces cannot remove them):
 
-- DoubleBox frame `db_loop` — every DoubleBox part; carries across *consecutive* DoubleBoxes
-  and drops as soon as the next part is not a DoubleBox. DoubleBox → SYN → DoubleBox in one
+- DoubleBox frame `db_loop` — every DoubleBox part; carries across consecutive DoubleBoxes
+  *within one segment* and drops as soon as the next part is not a DoubleBox (or the segment ends). DoubleBox → SYN → DoubleBox in one
   segment: the first frame ends when the SYN starts, and the second DoubleBox plays a fresh one.
 - Headline SFX (`assets/headline_sfx`) — every headline part.
 - Music fade-out at the outro (`BG music mute`).
