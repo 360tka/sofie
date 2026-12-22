@@ -130,6 +130,7 @@ Same layer numbers on both channels; B uses the `*_b` mapping ids.
 | 121 | Headline L3Ds + MOD nameplate (clean GFX) | `casparcg_graphics_headline` |
 | 122 | — unused (`GraphicsLowerThirdB` declared, never mapped) | — |
 | 123 | Logo / counter `gfx/logo-counter` | `casparcg_graphics_logo` |
+| 124 | Translation subtitles `gfx/subtitles` (timed Slovak `cues` from the clip transcript) | `casparcg_graphics_subtitles` |
 | 210 | Intro / znelka / outro `assets/intro_*`, `assets/outro` | `casparcg_intro_player_pgm` |
 
 ---
@@ -149,6 +150,7 @@ Same layer numbers on both channels; B uses the `*_b` mapping ids.
 | `l3d-headline`, `l3d-mod` | clean-GFX **4-121** — `casparcg_graphics_headline` |
 | `ilu-zaver` | LED **1-115** windowed + Full-look CAM — never `db_loop` |
 | `logo-bug` / countup | clean-GFX **4-123** |
+| `subtitles` (Titulky) | clean-GFX **4-124** — cues from the SYN clip translation (AI Reels) |
 | `wipe` | vMix `Stinger1–4` on the Take (no Caspar PLAY) |
 | `intro` / `outro` | clean-GFX **4-210** |
 

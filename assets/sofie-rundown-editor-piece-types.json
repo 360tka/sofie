@@ -316,6 +316,22 @@
 		]
 	},
 	{
+		"id": "subtitles",
+		"entityType": "piece",
+		"name": "Titulky (preklad)",
+		"shortName": "SUB",
+		"colour": "#636363",
+		"includeTypeInName": true,
+		"previewTemplate": "subtitles",
+		"payload": [
+			{
+				"id": "text",
+				"label": "Manual text (optional — normally filled from the clip transcript translation)",
+				"type": "string"
+			}
+		]
+	},
+	{
 		"id": "weather",
 		"entityType": "piece",
 		"name": "Počasie Mapka",
