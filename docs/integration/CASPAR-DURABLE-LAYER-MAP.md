@@ -161,6 +161,7 @@ Stingers: `wipe`→Stinger1, `wipe_sjv`→Stinger2, `wipe_sport`→Stinger3,
 | `gfx/outro` / `gfx/logo-bug` | clean GFX | Overlays |
 | `gfx/source` | look 121; inside-ILU mode look 117 | Standalone SRC pill |
 | `gfx/logo-counter` | clean-GFX 4-123 | Logo + elapsed counter |
+| `gfx/subtitles` | clean-GFX 4-124 | Translation subtitles above the L3D; timed `cues` from the RE (AI Reels clip translation) |
 
 ---
 
