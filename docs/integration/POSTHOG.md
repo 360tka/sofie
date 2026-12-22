@@ -26,8 +26,24 @@ browser. The `posthog-proxy` container (Caddy,
 | `POSTHOG_API_HOST` | Browser-facing ingest URL, i.e. the proxy, e.g. `http://10.33.182.246:3020` |
 | `POSTHOG_SERVER_API_HOST` | Node server SDK ingest URL. Defaults to `POSTHOG_API_HOST`. In compose, use `http://posthog-proxy:8080`. |
 | `POSTHOG_UI_HOST` | `https://eu.posthog.com` (or the US equivalent) for links back into PostHog |
-| `POSTHOG_MASK_TEXT` | `true` masks all text in replays. Inputs are always masked. |
+| `POSTHOG_MASK_TEXT` | `true` masks all text in replays. Default: text is recorded. |
+| `POSTHOG_MASK_INPUTS` | `false` records typed input values in replays (Core only). Default: inputs are masked. |
 | `POSTHOG_ENVIRONMENT` | Free text super property, e.g. `studio` |
+
+The **playout-gateway** reads `POSTHOG_KEY`, `POSTHOG_SERVER_API_HOST` (falls back to
+`POSTHOG_API_HOST`) and `POSTHOG_ENVIRONMENT` to report vMix command rejections (below).
+
+## What gets captured besides replays and exceptions
+
+| Event | From | Meaning |
+|---|---|---|
+| `sofie_notification` | Core WebUI | Every Notification Center toast, once per id: `level` (critical/warning/notification/tip), `message` (translated text), `source`. Toasts don't reach any server log, so this is the record of them. |
+| `vmix_command_rejected` | playout-gateway | vMix answered a command with `ER <reason>`. Carries `reason` and `recent_commands`: what the gateway sent to that vMix in the 2 s before. vMix doesn't name the failing command, so pick it from that list. Also logged as a gateway `warn`. |
+
+`vmix_command_rejected` needs the **vMix device's own Debug option** turned on
+(Core → Settings → the vMix device under the playout gateway). TSR only passes vMix
+replies on as device debug output and drops them when that option is off. The gateway's
+"Activate Debug Logging" is not needed.
 
 ## Deploy
 
@@ -49,4 +65,5 @@ browser. The `posthog-proxy` container (Caddy,
   (`posthog-cli`, gated on the `POSTHOG_CLI_TOKEN` / `POSTHOG_CLI_ENV_ID` repo
   secrets in the consumer repos). PostHog cannot fetch them from the LAN.
 - **Editorial content leaves the premises** in replays (scripts, headlines)
-  unless `POSTHOG_MASK_TEXT=true`.
+  unless `POSTHOG_MASK_TEXT=true`, and so do typed values (e.g. login fields) with
+  `POSTHOG_MASK_INPUTS=false`. Toast texts are sent as events either way.

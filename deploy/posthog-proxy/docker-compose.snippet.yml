@@ -26,6 +26,14 @@ services:
       POSTHOG_UI_HOST: 'https://eu.posthog.com'
       POSTHOG_ENVIRONMENT: 'studio'
       # POSTHOG_MASK_TEXT: 'true' # mask all on-screen text in replays
+      # POSTHOG_MASK_INPUTS: 'false' # record typed input values too (default masked)
+
+  playout-gateway:
+    environment:
+      # vMix command rejections (needs the vMix device's Debug option on)
+      POSTHOG_KEY: 'phc_REPLACE_ME'
+      POSTHOG_SERVER_API_HOST: 'http://posthog-proxy:8080'
+      POSTHOG_ENVIRONMENT: 'studio'
 
   rundown-editor:
     environment:
