@@ -91,7 +91,8 @@ emitting ExpectedPackages (`toPackageManagerPath`); timeline `PLAY` still uses
   with `bg_loop` baked in plus the blue animated border with two cutouts (left =
   ILU/content, right = camera). It plays on **look layer 118** (above ILU **116** /
   inside-ILU SRC **117**, below clip 120 / L3D 121) on **DoubleBox Takes only**
-  (`WithinPart`); vMix composes the camera beneath the look feed. Headlines,
+  (`OutOnSegmentEnd`, narrowed to `WithinPart` when the next part is not a DoubleBox —
+  carries across consecutive DoubleBoxes in one segment); vMix composes the camera beneath the look feed. Headlines,
   post-intro MOD, SYN, and weather stay fullscreen and do not keep `db_loop`.
 - `bg-music` piece type selects the music bed on the vMix bed inputs (`bedAInput` /
   `bedCInput`) — Caspar does not play beds. Smoke stores disk paths

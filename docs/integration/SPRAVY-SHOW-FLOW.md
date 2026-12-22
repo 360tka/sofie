@@ -66,6 +66,39 @@ Intentional exceptions (not pieces of their own):
 Countup (`logo-bug` / Počítadlo) duration: a **nonzero** piece duration ends the countup at
 `start + duration`; duration `0`/unset runs it to rundown end.
 
+## How long each piece stays on screen
+
+What deleting an RE piece does on air. Source: blueprint piece lifespans (`develop` @ `a0a10d4b`);
+read from code, not verified on air.
+
+**Own part only.** Deleting the piece removes it from that part, nothing else:
+Camera, Zdroj, Synchron (SYN), Headline Clip, ILU (DoubleBox), all L3Ds (Téma, Moderátor,
+Headline, Synchrón, SJV, Šport, Odporúčanie), Počasie Mapka, Intro overlay, PGM wipe.
+
+**Until the segment ends.** LED Headline Pod (`pod-headline`): once on air it stays through
+every later part of the same segment (it mixes out at the headlines→intro segment boundary).
+Deleting it from HEADLINE2 changes nothing while HEADLINE1 still has one; delete every earlier
+copy in the segment to stop it sooner.
+
+**Until the rundown ends, unless replaced by a later piece of the same type:**
+
+| RE piece | Ends when |
+|----------|-----------|
+| LED Background (`bg-loop`) | the next LED Background piece |
+| Music Bed (`bg-music`) | the next Music Bed. Its *audio* can stop sooner: the Outro fades out and stops every bed while the piece itself stays active, even with no later Music Bed |
+| Počítadlo (`logo-bug`) | its own nonzero duration (see above), else rundown end. The piece *is* the countup (`gfx/logo-counter`); no piece → no countup |
+| Záver Clip (`ilu-zaver`) | rundown end (holds through the outro) |
+| Outro | rundown end (holds its last frame) |
+
+**No piece of their own** (deleting pieces cannot remove them):
+
+- DoubleBox frame `db_loop` — every DoubleBox part; carries across consecutive DoubleBoxes
+  *within one segment* and drops as soon as the next part is not a DoubleBox (or the segment ends). DoubleBox → SYN → DoubleBox in one
+  segment: the first frame ends when the SYN starts, and the second DoubleBox plays a fresh one.
+- Headline SFX (`assets/headline_sfx`) — every headline part.
+- Music fade-out at the outro (`BG music mute`).
+- Hidden `OutOnRundownEnd` clears that kill the pre-first-Take test frame / loops — nothing visible.
+
 ## Templates (demo-assets)
 
 | Piece type | Caspar | Source |
@@ -87,8 +120,9 @@ than the clip so it cannot overflow into the next SYN even if Takes are early.
 ## Media notes
 
 - DoubleBox frame: `loops/db_loop` (production may call the file `dp_loop.mov` — rename/symlink).
-  Lifespan is **OutOnSegmentEnd** (tema segment only) — not rundown-end — so SJV /
-  ŠPORT / Počasie / ZAVER never keep a stray DoubleBox frame on a look channel.
+  Lifespan is **OutOnSegmentEnd** (tema segment only) — not rundown-end — and the blueprint
+  narrows it to **WithinPart** when the next part is not a DoubleBox, so SYNs / SJV / ŠPORT /
+  Počasie / ZAVER never keep a stray DoubleBox frame on a look channel.
 - Weather HTML (`bypass: false` in smoke): transparent `gfx/pocasie` over
   `assets/bg_pocasie` underlay on the ILU layer (map loop under city cards; `bg_loop`
   stays on the clip layer). The CEF warm-loads off-air via the idle preview and the
