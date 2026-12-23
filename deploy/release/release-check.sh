@@ -12,7 +12,8 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 [[ -f "$HERE/release.env" ]] && . "$HERE/release.env"
 
 SOFIE_DIR="${SOFIE_DIR:-/opt/sofie}"
-COMPOSE_FILE="${COMPOSE_FILE:-$SOFIE_DIR/docker-compose.yml}"
+# The NAS user has no docker access, only this sudo wrapper (ps|images|pull|up|… — no config).
+COMPOSE="${COMPOSE:-sudo sofie-compose}"
 STATE_FILE="${STATE_FILE:-$SOFIE_DIR/.release-state}"
 ASSETS_DIR="${ASSETS_DIR:-$SOFIE_DIR/sofie-assets}"
 CORE_URL="${CORE_URL:-http://localhost:3000}"
@@ -24,8 +25,7 @@ GITHUB_TOKEN="${GITHUB_TOKEN:-}"
 
 TYPE_FILES=(piece part segment)
 
-# Synology DSM ships no jq; fall back to the official image.
-command -v jq >/dev/null || jq() { docker run --rm -i ghcr.io/jqlang/jq "$@"; }
+command -v jq >/dev/null || { echo "chýba jq (apt install jq)" >&2; exit 1; }
 # Bound every request so a hung server fails the step instead of the whole run.
 curl() { command curl --connect-timeout 10 --max-time 600 "$@"; }
 
@@ -40,46 +40,57 @@ last_commit() { # last_commit <repo> <path> — sha of newest main commit touchi
 	gh_api "repos/$1/commits?sha=main&path=$2&per_page=1" | jq -r '.[0].sha // empty'
 }
 
-ghcr_digest() { # ghcr_digest <ghcr.io/owner/name:tag> — remote manifest digest
-	local ref="${1#ghcr.io/}" name tag token
+ghcr_digests() { # ghcr_digests <ghcr.io/owner/name:tag> <os/arch> — every digest the tag resolves to
+	# Local image IDs differ by docker image store (containerd: index digest, classic: config
+	# digest; compose label: platform manifest or config), so print all and match any.
+	local ref="${1#ghcr.io/}" name tag token m d
 	name="${ref%:*}" tag="${ref##*:}"
 	[[ "$ref" == *:* ]] || { name="$ref" tag=latest; }
 	token=$(curl -fsS ${GITHUB_TOKEN:+-u "x:$GITHUB_TOKEN"} "https://ghcr.io/token?scope=repository:$name:pull" | jq -r .token)
-	curl -fsSI -H "Authorization: Bearer $token" \
+	reg() { curl -fsS -H "Authorization: Bearer $token" -D "$hdr" \
 		-H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.oci.image.manifest.v1+json' \
-		"https://ghcr.io/v2/$name/manifests/$tag" | tr -d '\r' | sed -n 's/^docker-content-digest: //Ip'
+		"https://ghcr.io/v2/$name/manifests/$1"; }
+	local hdr; hdr=$(mktemp)
+	m=$(reg "$tag") || { rm -f "$hdr"; return 1; }
+	tr -d '\r' <"$hdr" | sed -n 's/^docker-content-digest: //Ip'
+	d=$(jq -r --arg os "${2%/*}" --arg arch "${2#*/}" \
+		'first(.manifests[]? | select(.platform.os == $os and .platform.architecture == $arch)) | .digest' <<<"$m")
+	if [[ -n "$d" ]]; then echo "$d"; m=$(reg "$d") || { rm -f "$hdr"; return 1; }; fi
+	jq -r '.config.digest // empty' <<<"$m"
+	rm -f "$hdr"
 }
 
-compose() { docker compose -f "$COMPOSE_FILE" "$@"; }
+compose() { $COMPOSE "$@"; } # word-split on purpose: "sudo sofie-compose"
 
 NEW=() # entries: kind|name|target  (kind: image, blueprints, type, demo-assets)
 ERRORS=0
 row() { printf '  %-3s %-28s %s\n' "$1" "$2" "$3"; [[ "$1" != '!!' ]] || ERRORS=$((ERRORS + 1)); }
 
 check_images() {
-	echo "Docker image ($COMPOSE_FILE):"
-	if [[ ! -f "$COMPOSE_FILE" ]] || ! command -v docker >/dev/null; then
-		row '!!' '-' 'compose súbor alebo docker chýba — preskakujem'
-		return
-	fi
-	local svc img remote cid running images
-	images=$(compose config --format json | jq -r '.services | to_entries[] | select(.value.image) | "\(.key) \(.value.image)"') ||
-		{ row '!!' '-' 'docker compose config zlyhal'; return; }
-	while read -r svc img; do
+	echo "Docker image ($COMPOSE):"
+	# shortcut: only services that have a container (ps -a); a never-started service is not listed.
+	local ps imgs rows svc img local_ids platform remote
+	# --format json is one array (older compose) or one object per line (newer): slurp + flatten.
+	ps=$(compose ps -a --format json | jq -s 'flatten') && imgs=$(compose images --format json | jq -s 'flatten') ||
+		{ row '!!' '-' "$COMPOSE ps/images zlyhal"; return; }
+	rows=$(jq -nr --argjson ps "$ps" --argjson imgs "$imgs" '
+		$ps | unique_by(.Service)[] | . as $c
+		| ($imgs | map(select(.ContainerName == $c.Name)) | first // {}) as $i
+		| ([$c.Labels | split(",")[] | select(startswith("com.docker.compose.image=")) | sub(".*="; "")] + [$i.ID // empty]) as $ids
+		| "\($c.Service) \($c.Image) \($i.Platform // "-") \($ids | join(","))"')
+	[[ -n "$rows" ]] || { row '!!' '-' 'žiadne kontajnery (stack nebeží?)'; return; }
+	while read -r svc img platform local_ids; do
 		[[ "$img" == ghcr.io/* ]] || { row '--' "$svc" "$img (nesleduje sa, nie GHCR)"; continue; }
-		remote=$(ghcr_digest "$img") || remote=''
+		[[ "$platform" == */* ]] || platform="linux/$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+		remote=$(ghcr_digests "$img" "$platform") || remote=''
 		[[ -n "$remote" ]] || { row '!!' "$svc" "$img — nepodarilo sa zistiť digest"; continue; }
-		cid=$(compose ps -q "$svc" 2>/dev/null | head -1)
-		running=''
-		[[ -n "$cid" ]] && running=$(docker image inspect -f '{{range .RepoDigests}}{{.}} {{end}}' \
-			"$(docker inspect -f '{{.Image}}' "$cid")" 2>/dev/null || true)
-		if [[ "$running" == *"$remote"* ]]; then
+		if grep -qxFf <(tr ',' '\n' <<<"$local_ids") <<<"$remote"; then
 			row 'ok' "$svc" "$img"
 		else
-			row 'NEW' "$svc" "$img → ${remote:7:12}"
+			row 'NEW' "$svc" "$img → $(head -1 <<<"$remote" | cut -c8-19)"
 			NEW+=("image|$svc|$img")
 		fi
-	done <<<"$images"
+	done <<<"$rows"
 }
 
 check_blueprints() { # $1 = prerelease 1|0

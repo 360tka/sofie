@@ -13,7 +13,7 @@ in this order and prints a manual checklist at the end:
 
 | Item | "New" means | `release-do` action |
 |------|-------------|---------------------|
-| Docker images (every `ghcr.io/…` service in the compose file) | the running container's digest ≠ the registry digest of the tag in compose | `docker compose pull` + `up -d` for those services |
+| Docker images (every `ghcr.io/…` service with a container, from `sofie-compose ps -a`) | the container's image ≠ the registry digest of its tag | `sofie-compose pull` + `up -d` for those services |
 | Blueprints (`360tka/spravy-360s-sofie-blueprints`) | newest GitHub release (`1`: pre-releases count, `0`: stable `releases/latest` only) ≠ last deployed | download `bundle.json` → `POST $CORE_URL/api/private/blueprints/restore` |
 | Piece / Part / Segment types (`360tka/sofie` `assets/sofie-rundown-editor-*-types.json`) | newest `main` commit touching the file ≠ last deployed | download to `$ASSETS_DIR` (validated, atomic swap) |
 | Caspar templates (`360tka/spravy-360s-assets` `template/`) | newest `main` commit touching `template/` ≠ last deployed | copy `template/` into `$CASPAR_TEMPLATE_DIR` (or a manual step if unset) |
@@ -36,7 +36,7 @@ line to force that item again.
 ## Setup
 
 1. Put an optional `release.env` next to the scripts (it is sourced) to override:
-   `SOFIE_DIR`, `COMPOSE_FILE`, `STATE_FILE`, `ASSETS_DIR`, `CORE_URL`
+   `SOFIE_DIR`, `COMPOSE` (default `sudo sofie-compose`), `STATE_FILE`, `ASSETS_DIR`, `CORE_URL`
    (default `http://localhost:3000`), `CASPAR_TEMPLATE_DIR`, `GITHUB_TOKEN`.
 2. `GITHUB_TOKEN` (read access) is required for the private `spravy-360s-assets` repo
    and avoids the 60 requests/hour anonymous GitHub API limit.
@@ -52,5 +52,6 @@ line to force that item again.
    Run `release-do.sh` once **before** adding the mount: an empty `sofie-assets/`
    would hide the baked-in types and the RE cannot load its manifests.
 
-Needs `bash`, `curl`, `docker compose` v2. `jq` is used when installed, otherwise the
-`ghcr.io/jqlang/jq` image.
+Needs `bash`, `curl`, `jq` and the `sofie-compose` sudo wrapper (the scripts call only
+its `ps`, `images`, `pull` and `up`; no direct `docker` access). The user running them
+must be able to write `$SOFIE_DIR` (state file and `sofie-assets/`).

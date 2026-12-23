@@ -39,7 +39,7 @@ do_images() { # $@ = compose services
 			MANUAL+=("Core WebUI → Settings → Upgrade Database → Run automatic migration (ak hlási Version mismatch)")
 		fi
 	else
-		fail "docker compose pull/up zlyhal"
+		fail "$COMPOSE pull/up zlyhal"
 	fi
 }
 
