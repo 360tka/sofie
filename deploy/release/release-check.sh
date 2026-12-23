@@ -26,6 +26,8 @@ TYPE_FILES=(piece part segment)
 
 # Synology DSM ships no jq; fall back to the official image.
 command -v jq >/dev/null || jq() { docker run --rm -i ghcr.io/jqlang/jq "$@"; }
+# Bound every request so a hung server fails the step instead of the whole run.
+curl() { command curl --connect-timeout 10 --max-time 600 "$@"; }
 
 gh_api() { # gh_api <path> — GitHub REST GET, token optional (needed for private demo-assets)
 	curl -fsSL ${GITHUB_TOKEN:+-H "Authorization: Bearer $GITHUB_TOKEN"} \
@@ -51,7 +53,8 @@ ghcr_digest() { # ghcr_digest <ghcr.io/owner/name:tag> — remote manifest diges
 compose() { docker compose -f "$COMPOSE_FILE" "$@"; }
 
 NEW=() # entries: kind|name|target  (kind: image, blueprints, type, demo-assets)
-row() { printf '  %-3s %-28s %s\n' "$1" "$2" "$3"; }
+ERRORS=0
+row() { printf '  %-3s %-28s %s\n' "$1" "$2" "$3"; [[ "$1" != '!!' ]] || ERRORS=$((ERRORS + 1)); }
 
 check_images() {
 	echo "Docker image ($COMPOSE_FILE):"
@@ -59,7 +62,9 @@ check_images() {
 		row '!!' '-' 'compose súbor alebo docker chýba — preskakujem'
 		return
 	fi
-	local svc img remote cid running
+	local svc img remote cid running images
+	images=$(compose config --format json | jq -r '.services | to_entries[] | select(.value.image) | "\(.key) \(.value.image)"') ||
+		{ row '!!' '-' 'docker compose config zlyhal'; return; }
 	while read -r svc img; do
 		[[ "$img" == ghcr.io/* ]] || { row '--' "$svc" "$img (nesleduje sa, nie GHCR)"; continue; }
 		remote=$(ghcr_digest "$img") || remote=''
@@ -74,17 +79,17 @@ check_images() {
 			row 'NEW' "$svc" "$img → ${remote:7:12}"
 			NEW+=("image|$svc|$img")
 		fi
-	done < <(compose config --format json | jq -r '.services | to_entries[] | select(.value.image) | "\(.key) \(.value.image)"')
+	done <<<"$images"
 }
 
 check_blueprints() { # $1 = prerelease 1|0
 	echo "Blueprinty ($BLUEPRINTS_REPO, prerelease=$1):"
 	local tag cur
-	if [[ "$1" == 1 ]]; then
-		tag=$(gh_api "repos/$BLUEPRINTS_REPO/releases?per_page=1" | jq -r '.[0].tag_name // empty')
-	else
-		tag=$(gh_api "repos/$BLUEPRINTS_REPO/releases/latest" 2>/dev/null | jq -r '.tag_name // empty' || true)
-	fi
+	# prerelease=0: releases/latest = newest stable (404 when there is none).
+	local api="releases?per_page=1" q='.[0].tag_name // empty'
+	[[ "$1" == 1 ]] || api="releases/latest" q='.tag_name'
+	tag=$(gh_api "repos/$BLUEPRINTS_REPO/$api" | jq -r "$q") ||
+		{ row '!!' 'blueprints' 'GitHub API zlyhalo (alebo žiadny stabilný release)'; return; }
 	cur=$(state_get blueprints)
 	if [[ -z "$tag" ]]; then row '--' 'blueprints' 'žiadny release'
 	elif [[ "$tag" == "$cur" ]]; then row 'ok' 'blueprints' "$tag"
@@ -118,11 +123,14 @@ release_check() { # $1 = prerelease 1|0
 	NEW=()
 	check_images; check_blueprints "$1"; check_types; check_demo_assets
 	echo
+	((ERRORS)) && echo "Chyby: $ERRORS kontrol zlyhalo (riadky !!)."
 	if ((${#NEW[@]})); then echo "Nové: ${#NEW[@]} položiek. Nasadíš ich: release-do.sh $1"
-	else echo "Všetko aktuálne."; fi
+	elif ((!ERRORS)); then echo "Všetko aktuálne."; fi
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
 	release_check "${1:-1}"
-	((${#NEW[@]})) && exit 10 || exit 0
+	((ERRORS)) && exit 1
+	((${#NEW[@]})) && exit 10
+	exit 0
 fi

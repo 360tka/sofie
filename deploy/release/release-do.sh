@@ -26,7 +26,7 @@ wait_for_core() {
 	local i
 	for i in $(seq 60); do
 		# Any HTTP answer counts: /health is non-2xx while a migration is pending, Core is still up.
-		[[ "$(curl -s -o /dev/null -w '%{http_code}' "$CORE_URL/health")" != 000 ]] && return 0
+		[[ "$(curl -s --max-time 5 -o /dev/null -w '%{http_code}' "$CORE_URL/health")" != 000 ]] && return 0
 		sleep 5
 	done
 	return 1
@@ -35,7 +35,9 @@ wait_for_core() {
 do_images() { # $@ = compose services
 	step "Docker: pull + up ($*)"
 	if compose pull "$@" && compose up -d "$@"; then
-		printf '%s\n' "$@" | grep -q core && MANUAL+=("Core WebUI → Settings → Upgrade Database → Run automatic migration (ak hlási Version mismatch)")
+		if [[ " $* " == *" core "* ]]; then
+			MANUAL+=("Core WebUI → Settings → Upgrade Database → Run automatic migration (ak hlási Version mismatch)")
+		fi
 	else
 		fail "docker compose pull/up zlyhal"
 	fi
@@ -65,8 +67,8 @@ do_type() { # $1 = piece|part|segment, $2 = megarepo sha
 	mkdir -p "$ASSETS_DIR"
 	tmp=$(mktemp -p "$ASSETS_DIR")
 	# Validate before swap: RE must never see a half-written or broken manifest.
-	if curl -fsSL -o "$tmp" "https://raw.githubusercontent.com/$MEGAREPO/$2/assets/$f" && jq -e . <"$tmp" >/dev/null; then
-		chmod 644 "$tmp" && mv -f "$tmp" "$ASSETS_DIR/$f"
+	if curl -fsSL -o "$tmp" "https://raw.githubusercontent.com/$MEGAREPO/$2/assets/$f" && jq -e . <"$tmp" >/dev/null &&
+		chmod 644 "$tmp" && mv -f "$tmp" "$ASSETS_DIR/$f"; then
 		state_set "type.$1" "$2"
 		echo "  ok"
 	else
@@ -95,7 +97,9 @@ do_demo_assets() { # $1 = demo-assets sha
 }
 
 release_check "$PRE"
-((${#NEW[@]})) || exit 0
+# A failed check still deploys what it did find; the run then exits 1.
+((ERRORS)) && FAILED=1
+((${#NEW[@]})) || exit "$FAILED"
 
 images=() types_changed=0
 for item in "${NEW[@]}"; do [[ "$item" == image\|* ]] && { IFS='|' read -r _ svc _ <<<"$item"; images+=("$svc"); }; done
