@@ -53,8 +53,10 @@ ghcr_digests() { # ghcr_digests <ghcr.io/owner/name:tag> <os/arch> — every dig
 	local hdr; hdr=$(mktemp)
 	m=$(reg "$tag") || { rm -f "$hdr"; return 1; }
 	tr -d '\r' <"$hdr" | sed -n 's/^docker-content-digest: //Ip'
-	d=$(jq -r --arg os "${2%/*}" --arg arch "${2#*/}" \
-		'first(.manifests[]? | select(.platform.os == $os and .platform.architecture == $arch)) | .digest' <<<"$m")
+	# platform = os/arch[/variant], e.g. linux/arm/v7
+	d=$(jq -r --arg p "$2" '($p | split("/")) as [$os, $arch, $var]
+		| first(.manifests[]? | select(.platform.os == $os and .platform.architecture == $arch
+			and ($var == null or .platform.variant == $var))) | .digest' <<<"$m")
 	if [[ -n "$d" ]]; then echo "$d"; m=$(reg "$d") || { rm -f "$hdr"; return 1; }; fi
 	jq -r '.config.digest // empty' <<<"$m"
 	rm -f "$hdr"
@@ -68,7 +70,9 @@ row() { printf '  %-3s %-28s %s\n' "$1" "$2" "$3"; [[ "$1" != '!!' ]] || ERRORS=
 
 check_images() {
 	echo "Docker image ($COMPOSE):"
-	# shortcut: only services that have a container (ps -a); a never-started service is not listed.
+	# shortcut: the wrapper has no `config`, so this reads what containers run (ps -a), not the
+	# compose file: a never-started service or a tag edited in compose without `up` is not seen.
+	# Upgrade by allowing `config --images` in sofie-compose if pinned tags get edited by hand.
 	local ps imgs rows svc img local_ids platform remote
 	# --format json is one array (older compose) or one object per line (newer): slurp + flatten.
 	ps=$(compose ps -a --format json | jq -s 'flatten') && imgs=$(compose images --format json | jq -s 'flatten') ||
@@ -76,8 +80,9 @@ check_images() {
 	rows=$(jq -nr --argjson ps "$ps" --argjson imgs "$imgs" '
 		$ps | unique_by(.Service)[] | . as $c
 		| ($imgs | map(select(.ContainerName == $c.Name)) | first // {}) as $i
-		| ([$c.Labels | split(",")[] | select(startswith("com.docker.compose.image=")) | sub(".*="; "")] + [$i.ID // empty]) as $ids
-		| "\($c.Service) \($c.Image) \($i.Platform // "-") \($ids | join(","))"')
+		| ([($c.Labels // "") | split(",")[] | select(startswith("com.docker.compose.image=")) | sub(".*="; "")] + [$i.ID // empty]) as $ids
+		| "\($c.Service) \($c.Image) \($i.Platform // "-") \($ids | join(","))"') ||
+		{ row '!!' '-' 'neznámy formát ps/images JSON'; return; }
 	[[ -n "$rows" ]] || { row '!!' '-' 'žiadne kontajnery (stack nebeží?)'; return; }
 	while read -r svc img platform local_ids; do
 		[[ "$img" == ghcr.io/* ]] || { row '--' "$svc" "$img (nesleduje sa, nie GHCR)"; continue; }
