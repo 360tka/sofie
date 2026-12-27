@@ -137,8 +137,10 @@ check_demo_assets() {
 
 release_check() { # $1 = prerelease 1|0
 	[[ "$1" == 0 || "$1" == 1 ]] || { echo "použitie: $0 [prerelease 1|0]" >&2; return 1; }
-	NEW=()
-	check_images; check_blueprints "$1"; check_types; check_demo_assets
+	NEW=() ERRORS=0
+	check_images
+	IMAGE_ERRORS=$ERRORS # release-do: unknown image state blocks the blueprint upload
+	check_blueprints "$1"; check_types; check_demo_assets
 	echo
 	((ERRORS)) && echo "Chyby: $ERRORS kontrol zlyhalo (riadky !!)."
 	if ((${#NEW[@]})); then echo "Nové: ${#NEW[@]} položiek. Nasadíš ich: release-do.sh $1"

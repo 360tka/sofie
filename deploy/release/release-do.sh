@@ -70,9 +70,10 @@ do_types() { # $@ = piece:sha … — RE loads the three files as one set: swap 
 		f="sofie-rundown-editor-$t-types.json"
 		[[ -f "$ASSETS_DIR/$f" && " $* " != *" $t:"* ]] && continue
 		local sha; sha=$(printf '%s\n' "$@" | sed -n "s/^$t://p")
+		sha="${sha:-$(state_get "type.$t")}" # missing unplanned file: the recorded revision, not moving main
 		sha="${sha:-main}"
 		curl -fsSL -o "$dir/$f" "https://raw.githubusercontent.com/$MEGAREPO/$sha/assets/$f" &&
-			jq -e 'type == "array" or type == "object"' <"$dir/$f" >/dev/null || { ok=0; fail "stiahnutie $f zlyhalo"; }
+			jq -se 'length == 1 and (.[0] | type == "array" or type == "object")' <"$dir/$f" >/dev/null || { ok=0; fail "stiahnutie $f zlyhalo"; }
 	done
 	if ((ok)) && chmod 644 "$dir"/*.json && (for f in "$dir"/*.json; do mv -f "$f" "$ASSETS_DIR/" || exit 1; done); then
 		for t in "$@"; do state_set "type.${t%%:*}" "${t#*:}" || fail "zápis do $STATE_FILE zlyhal"; done
@@ -122,12 +123,12 @@ for item in "${NEW[@]}"; do
 	demo-assets) templates="$target" ;;
 	esac
 done
-images_ok=1
+images_ok=$((IMAGE_ERRORS == 0))
 ((${#images[@]})) && { do_images "${images[@]}" || images_ok=0; }
 [[ -z "$templates" ]] || do_demo_assets "$templates"
 if [[ -n "$blueprints" ]]; then
 	# Blueprints on top of a half-updated Core would mix versions; retry after fixing the images.
-	if ((images_ok)); then do_blueprints "$blueprints"; else fail "blueprinty preskočené (image zlyhali)"; fi
+	if ((images_ok)); then do_blueprints "$blueprints"; else fail "blueprinty preskočené (image zlyhali alebo ich stav je neznámy)"; fi
 fi
 ((${#types[@]})) && do_types "${types[@]}" && MANUAL+=("Rundown Editor → Settings → Reload type manifests (RE musí mať $ASSETS_DIR namountovaný na /app/.sofie-assets)")
 
