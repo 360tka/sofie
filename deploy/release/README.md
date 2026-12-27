@@ -8,8 +8,9 @@ Two scripts for the NAS that runs the Sofie Docker stack (`/opt/sofie`).
 ```
 
 `release-check.sh` exits `0` when everything is current, `10` when something is new
-and `1` on usage errors. `release-do.sh` always runs the check first, then deploys
-in this order and prints a manual checklist at the end:
+and `1` on usage errors or a failed check (any `!!` row). `release-do.sh` always runs the check first, then deploys
+images → templates → blueprints → types (blueprints are skipped when the image
+update failed; only one run at a time) and prints a manual checklist at the end:
 
 | Item | "New" means | `release-do` action |
 |------|-------------|---------------------|
@@ -23,7 +24,9 @@ compose (pin `:vX` there for stable images), types and templates follow `main`.
 
 Deployed versions live in `$STATE_FILE` (`/opt/sofie/.release-state`). An item is
 recorded only after it succeeded, so a failed run can be re-run safely; delete a
-line to force that item again.
+line to force that item again (also after changing `CORE_URL`, `ASSETS_DIR` or
+`CASPAR_TEMPLATE_DIR`: the state records versions, not destinations).
+Templates are copied over the existing tree; files deleted upstream stay.
 
 ## Manual checklist (printed by `release-do`)
 
@@ -50,7 +53,8 @@ line to force that item again.
    ```
 
    Run `release-do.sh` once **before** adding the mount: an empty `sofie-assets/`
-   would hide the baked-in types and the RE cannot load its manifests.
+   would hide the baked-in types and the RE cannot load its manifests. Then recreate
+   the RE so it picks up the mount: `sudo sofie-compose up -d rundown-editor`.
 
 Needs `bash`, `curl`, `jq` and the `sofie-compose` sudo wrapper (the scripts call only
 its `ps`, `images`, `pull` and `up`; no direct `docker` access). The user running them

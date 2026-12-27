@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # release-do.sh [prerelease 1|0] — run release-check, then deploy everything it found new.
 #
-# Order: images (Core must be up first) → blueprints → RE types → Caspar templates.
+# Order: images (Core must be up first) → Caspar templates → blueprints → RE types
+# (templates before blueprints: the blueprints reference them; see SPRAVY-V2-INTEGRATION.md).
 # Each item records its new version in $STATE_FILE only after it succeeded, so a
 # failed run is safe to re-run. Ends with the manual checklist for what a script can't do.
 set -euo pipefail
@@ -14,10 +15,8 @@ CASPAR_TEMPLATE_DIR="${CASPAR_TEMPLATE_DIR:-}"
 MANUAL=()
 FAILED=0
 
-state_set() { # state_set <key> <value>
-	touch "$STATE_FILE"
-	sed -i "/^$1=/d" "$STATE_FILE"
-	echo "$1=$2" >>"$STATE_FILE"
+state_set() { # state_set <key> <value> — non-zero when the record could not be written
+	touch "$STATE_FILE" && sed -i "/^$1=/d" "$STATE_FILE" && echo "$1=$2" >>"$STATE_FILE"
 }
 step() { echo; echo "==> $*"; }
 fail() { echo "  !! $*" >&2; FAILED=1; }
@@ -40,6 +39,7 @@ do_images() { # $@ = compose services
 		fi
 	else
 		fail "$COMPOSE pull/up zlyhal"
+		return 1
 	fi
 }
 
@@ -47,12 +47,12 @@ do_blueprints() { # $1 = release tag
 	step "Blueprinty $1 → $CORE_URL"
 	wait_for_core || { fail "Core neodpovedá na $CORE_URL"; return; }
 	local tmp
-	tmp=$(mktemp)
+	tmp=$(mktemp) || { fail "mktemp zlyhal"; return; }
 	if curl -fsSL -o "$tmp" "https://github.com/$BLUEPRINTS_REPO/releases/download/$1/bundle.json" &&
 		jq -e '.blueprints | length > 0' <"$tmp" >/dev/null &&
 		curl -fsS -X POST -H 'Content-Type: application/json' --data-binary "@$tmp" \
 			"$CORE_URL/api/private/blueprints/restore"; then
-		state_set blueprints "$1"
+		state_set blueprints "$1" || fail "zápis do $STATE_FILE zlyhal"
 		echo "  ok"
 		MANUAL+=("Core → Settings → Blueprints / Studio / Show Style: skontroluj upgrade konfigurácie blueprintov")
 	else
@@ -61,21 +61,28 @@ do_blueprints() { # $1 = release tag
 	rm -f "$tmp"
 }
 
-do_type() { # $1 = piece|part|segment, $2 = megarepo sha
-	local f="sofie-rundown-editor-$1-types.json" tmp
-	step "RE typy: $f @ ${2:0:7} → $ASSETS_DIR"
-	mkdir -p "$ASSETS_DIR"
-	tmp=$(mktemp -p "$ASSETS_DIR")
-	# Validate before swap: RE must never see a half-written or broken manifest.
-	if curl -fsSL -o "$tmp" "https://raw.githubusercontent.com/$MEGAREPO/$2/assets/$f" && jq -e . <"$tmp" >/dev/null &&
-		chmod 644 "$tmp" && mv -f "$tmp" "$ASSETS_DIR/$f"; then
-		state_set "type.$1" "$2"
+do_types() { # $@ = piece:sha … — RE loads the three files as one set: swap only if all are good
+	local t f dir ok=1
+	step "RE typy: $* → $ASSETS_DIR"
+	mkdir -p "$ASSETS_DIR" && dir=$(mktemp -d -p "$ASSETS_DIR") || { fail "mktemp v $ASSETS_DIR zlyhal"; return 1; }
+	# First deploy: fetch all three so a fresh mount never hides a missing file.
+	for t in "${TYPE_FILES[@]}"; do
+		f="sofie-rundown-editor-$t-types.json"
+		[[ -f "$ASSETS_DIR/$f" && " $* " != *" $t:"* ]] && continue
+		local sha; sha=$(printf '%s\n' "$@" | sed -n "s/^$t://p")
+		sha="${sha:-main}"
+		curl -fsSL -o "$dir/$f" "https://raw.githubusercontent.com/$MEGAREPO/$sha/assets/$f" &&
+			jq -e 'type == "array" or type == "object"' <"$dir/$f" >/dev/null || { ok=0; fail "stiahnutie $f zlyhalo"; }
+	done
+	if ((ok)) && chmod 644 "$dir"/*.json && for f in "$dir"/*.json; do mv -f "$f" "$ASSETS_DIR/"; done; then
+		for t in "$@"; do state_set "type.${t%%:*}" "${t#*:}" || fail "zápis do $STATE_FILE zlyhal"; done
 		echo "  ok"
 	else
-		rm -f "$tmp"
-		fail "stiahnutie $f zlyhalo"
-		return 1
+		((ok)) && fail "presun typov do $ASSETS_DIR zlyhal"
+		ok=0
 	fi
+	rm -rf "$dir"
+	((ok))
 }
 
 do_demo_assets() { # $1 = demo-assets sha
@@ -85,10 +92,10 @@ do_demo_assets() { # $1 = demo-assets sha
 		return
 	fi
 	local tmp
-	tmp=$(mktemp -d)
+	tmp=$(mktemp -d) || { fail "mktemp zlyhal"; return; }
 	if gh_api "repos/$DEMO_ASSETS_REPO/tarball/$1" | tar -xz -C "$tmp" --strip-components=1 &&
 		[[ -d "$tmp/template" ]] && cp -R "$tmp/template/." "$CASPAR_TEMPLATE_DIR/"; then
-		state_set demo-assets "$1"
+		state_set demo-assets "$1" || fail "zápis do $STATE_FILE zlyhal"
 		echo "  ok"
 	else
 		fail "nasadenie šablón zlyhalo"
@@ -96,24 +103,32 @@ do_demo_assets() { # $1 = demo-assets sha
 	rm -rf "$tmp"
 }
 
+# One run at a time: two runs could copy different revisions and record the wrong one.
+exec 9>"$STATE_FILE.lock" && flock -n 9 || { echo "release-do už beží (zámok $STATE_FILE.lock)" >&2; exit 1; }
+
 release_check "$PRE"
 # A failed check still deploys what it did find; the run then exits 1.
 ((ERRORS)) && FAILED=1
 ((${#NEW[@]})) || exit "$FAILED"
 
-images=() types_changed=0
-for item in "${NEW[@]}"; do [[ "$item" == image\|* ]] && { IFS='|' read -r _ svc _ <<<"$item"; images+=("$svc"); }; done
-((${#images[@]})) && do_images "${images[@]}"
-
+images=() types=() blueprints='' templates=''
 for item in "${NEW[@]}"; do
 	IFS='|' read -r kind name target <<<"$item"
 	case "$kind" in
-	blueprints) do_blueprints "$target" ;;
-	type) do_type "$name" "$target" && types_changed=1 ;;
-	demo-assets) do_demo_assets "$target" ;;
+	image) images+=("$name") ;;
+	type) types+=("$name:$target") ;;
+	blueprints) blueprints="$target" ;;
+	demo-assets) templates="$target" ;;
 	esac
 done
-((types_changed)) && MANUAL+=("Rundown Editor → Settings → Reload type manifests (RE musí mať $ASSETS_DIR namountovaný na /app/.sofie-assets)")
+images_ok=1
+((${#images[@]})) && { do_images "${images[@]}" || images_ok=0; }
+[[ -z "$templates" ]] || do_demo_assets "$templates"
+if [[ -n "$blueprints" ]]; then
+	# Blueprints on top of a half-updated Core would mix versions; retry after fixing the images.
+	if ((images_ok)); then do_blueprints "$blueprints"; else fail "blueprinty preskočené (image zlyhali)"; fi
+fi
+((${#types[@]})) && do_types "${types[@]}" && MANUAL+=("Rundown Editor → Settings → Reload type manifests (RE musí mať $ASSETS_DIR namountovaný na /app/.sofie-assets)")
 
 echo
 echo "Ručný checklist:"
