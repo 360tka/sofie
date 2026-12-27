@@ -74,7 +74,7 @@ do_types() { # $@ = piece:sha … — RE loads the three files as one set: swap 
 		curl -fsSL -o "$dir/$f" "https://raw.githubusercontent.com/$MEGAREPO/$sha/assets/$f" &&
 			jq -e 'type == "array" or type == "object"' <"$dir/$f" >/dev/null || { ok=0; fail "stiahnutie $f zlyhalo"; }
 	done
-	if ((ok)) && chmod 644 "$dir"/*.json && for f in "$dir"/*.json; do mv -f "$f" "$ASSETS_DIR/"; done; then
+	if ((ok)) && chmod 644 "$dir"/*.json && (for f in "$dir"/*.json; do mv -f "$f" "$ASSETS_DIR/" || exit 1; done); then
 		for t in "$@"; do state_set "type.${t%%:*}" "${t#*:}" || fail "zápis do $STATE_FILE zlyhal"; done
 		echo "  ok"
 	else
@@ -104,6 +104,7 @@ do_demo_assets() { # $1 = demo-assets sha
 }
 
 # One run at a time: two runs could copy different revisions and record the wrong one.
+command -v flock >/dev/null || { echo "chýba flock (util-linux)" >&2; exit 1; }
 exec 9>"$STATE_FILE.lock" && flock -n 9 || { echo "release-do už beží (zámok $STATE_FILE.lock)" >&2; exit 1; }
 
 release_check "$PRE"

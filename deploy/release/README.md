@@ -56,6 +56,6 @@ Templates are copied over the existing tree; files deleted upstream stay.
    would hide the baked-in types and the RE cannot load its manifests. Then recreate
    the RE so it picks up the mount: `sudo sofie-compose up -d rundown-editor`.
 
-Needs `bash`, `curl`, `jq` and the `sofie-compose` sudo wrapper (the scripts call only
+Needs `bash`, `curl`, `jq`, `flock` and the `sofie-compose` sudo wrapper (the scripts call only
 its `ps`, `images`, `pull` and `up`; no direct `docker` access). The user running them
 must be able to write `$SOFIE_DIR` (state file and `sofie-assets/`).
