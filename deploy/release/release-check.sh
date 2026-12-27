@@ -46,7 +46,8 @@ ghcr_digests() { # ghcr_digests <ghcr.io/owner/name:tag> <os/arch> — every dig
 	local ref="${1#ghcr.io/}" name tag token m d
 	name="${ref%:*}" tag="${ref##*:}"
 	[[ "$ref" == *:* ]] || { name="$ref" tag=latest; }
-	token=$(curl -fsS ${GITHUB_TOKEN:+-u "x:$GITHUB_TOKEN"} "https://ghcr.io/token?scope=repository:$name:pull" | jq -r .token)
+	# Anonymous on purpose: images are public and GHCR rejects fine-grained PATs (403).
+	token=$(curl -fsS "https://ghcr.io/token?scope=repository:$name:pull" | jq -r .token)
 	reg() { curl -fsS -H "Authorization: Bearer $token" -D "$hdr" \
 		-H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.oci.image.manifest.v1+json' \
 		"https://ghcr.io/v2/$name/manifests/$1"; }
